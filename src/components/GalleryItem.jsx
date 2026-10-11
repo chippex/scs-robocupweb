@@ -1,0 +1,50 @@
+import { useRef, useState } from 'react';
+import { animate } from 'animejs';
+import { EASE } from '../motion';
+
+export default function GalleryItem({ item }) {
+  const art = useRef(null);
+  const caption = useRef(null);
+  const [open, setOpen] = useState(false);
+
+  const raise = () => {
+    animate(art.current, { scale: 1.05, duration: 800, ease: EASE.expo });
+    animate(caption.current, { translateY: -6, duration: 500, ease: EASE.expo });
+  };
+  const lower = () => {
+    animate(art.current, { scale: 1, duration: 700, ease: EASE.soft });
+    animate(caption.current, { translateY: 0, duration: 600, ease: EASE.soft });
+  };
+
+  return (
+    <figure className={`gallery-item ${item.span}`}>
+      <button
+        type="button"
+        className="gallery-open"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        onPointerEnter={raise}
+        onPointerLeave={lower}
+        onFocus={raise}
+        onBlur={lower}
+      >
+        <span className="gallery-frame" data-reveal="wipe" data-from={item.from}>
+          <span className="wipe-inner">
+            <span className="gallery-art" ref={art} aria-hidden="true">
+              <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+                <path d="M0 300L400 0M0 0L400 300" />
+                <path d="M60 60H340V240H60Z" />
+              </svg>
+            </span>
+          </span>
+          <span className="gallery-tag mono">Placeholder · {item.tag}</span>
+        </span>
+        <span className="gallery-caption" ref={caption}>
+          <span className="mono">{item.tag}</span>
+          <strong>{item.title}</strong>
+        </span>
+      </button>
+      {open && <figcaption className="gallery-note">{item.note}</figcaption>}
+    </figure>
+  );
+}
