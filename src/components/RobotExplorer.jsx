@@ -45,8 +45,8 @@ export default function RobotExplorer({ items }) {
   const active = items[index];
 
   return (
-    <div className="explorer" data-reveal="stagger" data-from="left">
-      <div className="tab-list" role="tablist" aria-label="Robot focus areas" aria-orientation="vertical" onKeyDown={onKeyDown} data-item>
+    <div className="explorer">
+      <div className="tab-list" role="tablist" aria-label="Parts of Bob’s design" aria-orientation="vertical" onKeyDown={onKeyDown}>
         {items.map((item, i) => (
           <button
             key={item.id}
@@ -66,7 +66,7 @@ export default function RobotExplorer({ items }) {
         ))}
       </div>
 
-      <div className="tab-panel" role="tabpanel" id={`panel-${active.id}`} aria-labelledby={`tab-${active.id}`} ref={panelRef} data-item>
+      <div className="tab-panel" role="tabpanel" id={`panel-${active.id}`} aria-labelledby={`tab-${active.id}`} ref={panelRef}>
         <span className="tab-count" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         <h3 data-swap>{active.title}</h3>
         <p data-swap>{active.text}</p>

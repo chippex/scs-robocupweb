@@ -8,3 +8,5 @@ createRoot(document.getElementById('root')).render(
     <App />
   </StrictMode>,
 )
+
+console.log('skibidi bob the build 🤖 hi from Spare Change Studios');

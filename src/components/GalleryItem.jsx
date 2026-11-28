@@ -8,12 +8,12 @@ export default function GalleryItem({ item }) {
   const [open, setOpen] = useState(false);
 
   const raise = () => {
-    animate(art.current, { scale: 1.05, duration: 800, ease: EASE.expo });
-    animate(caption.current, { translateY: -6, duration: 500, ease: EASE.expo });
+    if (art.current) animate(art.current, { scale: 1.05, duration: 800, ease: EASE.expo });
+    if (caption.current) animate(caption.current, { translateY: -6, duration: 500, ease: EASE.expo });
   };
   const lower = () => {
-    animate(art.current, { scale: 1, duration: 700, ease: EASE.soft });
-    animate(caption.current, { translateY: 0, duration: 600, ease: EASE.soft });
+    if (art.current) animate(art.current, { scale: 1, duration: 700, ease: EASE.soft });
+    if (caption.current) animate(caption.current, { translateY: 0, duration: 600, ease: EASE.soft });
   };
 
   return (
@@ -30,14 +30,28 @@ export default function GalleryItem({ item }) {
       >
         <span className="gallery-frame" data-reveal="wipe" data-from={item.from}>
           <span className="wipe-inner">
-            <span className="gallery-art" ref={art} aria-hidden="true">
-              <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
-                <path d="M0 300L400 0M0 0L400 300" />
-                <path d="M60 60H340V240H60Z" />
-              </svg>
-            </span>
+            {item.src ? (
+              <img
+                ref={art}
+                className="gallery-image"
+                src={item.src}
+                alt={item.alt || ''}
+                loading="lazy"
+                decoding="async"
+                width={item.width}
+                height={item.height}
+                style={{ objectFit: item.fit || 'cover' }}
+              />
+            ) : (
+              <span className="gallery-art" ref={art} aria-hidden="true">
+                <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+                  <path d="M0 300L400 0M0 0L400 300" />
+                  <path d="M60 60H340V240H60Z" />
+                </svg>
+              </span>
+            )}
           </span>
-          <span className="gallery-tag mono">Placeholder · {item.tag}</span>
+          <span className="gallery-tag mono">{item.src ? item.tag : `${item.tag} · Photo not added yet`}</span>
         </span>
         <span className="gallery-caption" ref={caption}>
           <span className="mono">{item.tag}</span>

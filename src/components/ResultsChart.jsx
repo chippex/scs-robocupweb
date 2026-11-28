@@ -2,7 +2,7 @@ const W = 640;
 const H = 300;
 const PAD = { l: 56, r: 24, t: 24, b: 48 };
 
-export default function ResultsChart({ data = [], yLabel = 'Measured value (unit TBC)', xLabel = 'Run' }) {
+export default function ResultsChart({ data = [], yLabel = 'Value', xLabel = 'Run' }) {
   const innerW = W - PAD.l - PAD.r;
   const innerH = H - PAD.t - PAD.b;
   const max = Math.max(...data.map((d) => d.value), 0);
@@ -10,7 +10,7 @@ export default function ResultsChart({ data = [], yLabel = 'Measured value (unit
 
   return (
     <div data-reveal="chart" className="chart">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={data.length ? 'Bar chart of supplied test results' : 'Empty results chart: no measurements have been supplied yet'}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={data.length ? 'Chart of Bob’s test results' : 'Bob’s test chart. We have not added measurements yet.'}>
         {[0, 1, 2, 3].map((i) => (
           <path key={i} className="draw chart-grid" d={`M${PAD.l} ${PAD.t + (innerH / 3) * i}H${W - PAD.r}`} />
         ))}
@@ -26,7 +26,7 @@ export default function ResultsChart({ data = [], yLabel = 'Measured value (unit
           <text className="fade-label" x={PAD.l + 8} y={PAD.t - 8}>{yLabel.toUpperCase()}</text>
           {!data.length && (
             <text className="fade-label chart-empty" x={PAD.l + innerW / 2} y={PAD.t + innerH / 2} textAnchor="middle">
-              NO MEASUREMENTS SUPPLIED YET
+              WE HAVE NOT ADDED MEASUREMENTS YET
             </text>
           )}
         </g>

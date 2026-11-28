@@ -49,7 +49,7 @@ function PageHead({ tag, lines, lede }) {
             ))}
           </h1>
         </div>
-        {lede && <p className="lede" data-reveal="stagger"><span data-item>{lede}</span></p>}
+        {lede && <p className="lede">{lede}</p>}
       </div>
     </header>
   );
@@ -84,27 +84,27 @@ function Home() {
               <MaskLine>BOB THE</MaskLine>
               <MaskLine><span className="title-code">BUILD</span></MaskLine>
             </h1>
-            <p className="hero-by hero-sub">A project by <strong>Spare Change Studios</strong></p>
+            <p className="hero-by hero-sub">We are <strong>Spare Change Studios</strong>.</p>
             <p className="hero-lede hero-sub">
-              Our autonomous RoboCupJunior Line Rescue robot, built from LEGO SPIKE Prime. Colour sensors let it detect and follow a black line.
+              We are building Bob for RoboCupJunior Line Rescue. Bob uses LEGO SPIKE Prime and is designed to follow a black line with colour sensors.
             </p>
             <div className="hero-cta">
               <a href={href('robot')} className="btn btn-solid">
-                <span>Explore the robot</span>
+                <span>Meet Bob</span>
                 <ArrowUpRight className="btn-arrow" size={16} aria-hidden="true" />
               </a>
-              <PageLink to="testing">Testing &amp; log</PageLink>
+              <PageLink to="testing">Our testing</PageLink>
             </div>
           </div>
 
           <figure className="hero-visual">
             <RobotSchematic />
-            <figcaption className="fig-caption mono">Fig. 01 — Conceptual schematic. Not CAD, not to scale.</figcaption>
+            <figcaption className="fig-caption mono">A concept drawing of Bob, not a measured build plan.</figcaption>
           </figure>
         </div>
       </section>
 
-      <dl className="facts overview" data-reveal="stagger" data-from="left" data-step="70">
+      <dl className="facts overview">
         {overviewFacts.map(({ label, value }) => (
           <div key={label} data-item>
             <dt className="mono">{label}</dt>
@@ -115,18 +115,21 @@ function Home() {
 
       <section className="band-section split">
         <div>
-          <SectionHead tag="Featured / The robot" lines={['Engineered around', 'the line.']} />
-          <p className="lede" data-reveal="stagger"><span data-item>Sensors read the line, code decides, motors respond. Each stage is documented with the reasoning behind it and the test that justified it.</span></p>
-          <dl className="spec-list" data-reveal="stagger" data-step="60">
+          <SectionHead tag="Bob the Build / Robot" lines={['How Bob follows', 'a line.']} />
+          <p className="lede">We are working out how Bob’s colour sensors can read the line and how the motors should respond.</p>
+          <dl className="spec-list">
             {specRows.slice(0, 4).map(({ label, value, status }) => (
               <div key={label} data-item>
                 <dt className="mono">{label}</dt>
-                <dd>{value}</dd>
-                <span className={`status status-${status}`} aria-label={status === 'confirmed' ? 'Confirmed' : 'To be supplied'} />
+                <dd>
+                  {value}
+                  <span className="visually-hidden">{status === 'confirmed' ? 'Recorded in our notes.' : 'We have not recorded this detail yet.'}</span>
+                  <span className={`status status-${status}`} aria-hidden="true" />
+                </dd>
               </div>
             ))}
           </dl>
-          <PageLink to="robot">Full specification</PageLink>
+          <PageLink to="robot">All robot details</PageLink>
         </div>
         <div className="panel">
           <CircuitTraces preset="panel" className="panel-circuit" />
@@ -136,9 +139,9 @@ function Home() {
 
       <section className="band-section split split-demo">
         <div>
-          <SectionHead tag="Preview / Testing" lines={['Measured,', 'never assumed.']} />
-          <p className="lede" data-reveal="stagger"><span data-item>A conceptual look at how sensors steer a robot along a line. Real runs, results and the development log are on the testing page.</span></p>
-          <PageLink to="testing">Testing &amp; log</PageLink>
+          <SectionHead tag="Robot demo / Testing" lines={['See how line', 'following works.']} />
+          <p className="lede">This demo shows the idea behind line following. It is not a recording of Bob on a track.</p>
+          <PageLink to="testing">What we are testing</PageLink>
         </div>
         <LineFollowerDemo />
       </section>
@@ -149,30 +152,33 @@ function Home() {
 function Robot() {
   return (
     <section className="page-section">
-      <PageHead tag="Robot" lines={['Built around', 'the rescue task.']} />
+      <PageHead tag="Robot / LEGO SPIKE Prime" lines={['How Bob follows', 'the line.']} />
       <div className="split split-even">
         <RobotExplorer items={robotFocus} />
         <div className="panel panel-spec">
           <CircuitTraces preset="panel" className="panel-circuit" />
-          <h2 className="ledger-title mono">Specifications</h2>
-          <dl className="spec-list spec-list-full" data-reveal="stagger" data-step="60">
+          <h2 className="ledger-title mono">Bob’s details</h2>
+          <dl className="spec-list spec-list-full">
             {specRows.map(({ label, value, status }) => (
               <div key={label} data-item>
                 <dt className="mono">{label}</dt>
-                <dd>{value}</dd>
-                <span className={`status status-${status}`} aria-label={status === 'confirmed' ? 'Confirmed' : 'To be supplied'} />
+                <dd>
+                  {value}
+                  <span className="visually-hidden">{status === 'confirmed' ? 'Recorded in our notes.' : 'We have not recorded this detail yet.'}</span>
+                  <span className={`status status-${status}`} aria-hidden="true" />
+                </dd>
               </div>
             ))}
           </dl>
-          <p className="legend mono"><span className="status status-confirmed" /> Confirmed <span className="status status-needed" /> To be supplied</p>
+          <p className="legend mono"><span className="status status-confirmed" aria-hidden="true" /> Recorded in our notes <span className="status status-needed" aria-hidden="true" /> Not recorded yet</p>
         </div>
       </div>
 
       <div className="split gs-split">
         <div>
-          <h2 className="sub-title mono">How Bob reads green</h2>
-          <p className="lede" data-reveal="stagger">
-            <span data-item>Bob the Build uses colour sensors to detect and follow a black line. Green markers appear only at the sides of the line, never in place of it.</span>
+          <h2 className="sub-title mono">How Bob responds to green</h2>
+          <p className="lede">
+            Green markers appear at the sides of the line, never in place of it. When Bob sees green on the left, it turns left. When it sees green on the right, it turns right. When it sees green on both sides, it makes a U-turn.
           </p>
         </div>
         <GreenSignals />
@@ -185,14 +191,14 @@ function Testing() {
   return (
     <section className="page-section">
       <PageHead
-        tag="Testing & results"
-        lines={['Measured,', 'never assumed.']}
-        lede="No results are shown until the team supplies real measurements. The chart and table are ready to be populated."
+        tag="Testing Bob"
+        lines={['What we plan', 'to check on Bob.']}
+        lede="We have not logged test measurements yet. This page shows what we plan to check as we test Bob."
       />
       <div className="split split-even">
         <LineFollowerDemo />
         <div>
-          <div className="ledger ledger-tight" data-reveal="stagger" data-step="60">
+          <div className="ledger ledger-tight">
             {testingRows.map(({ test, measure, data }) => (
               <div key={test} className="ledger-row" data-item>
                 <strong>{test}</strong>
@@ -205,7 +211,7 @@ function Testing() {
         </div>
       </div>
 
-      <h2 className="sub-title mono">Development log</h2>
+      <h2 className="sub-title mono">What we are working on</h2>
       <div className="steps" data-reveal="steps">
         <span className="steps-line" aria-hidden="true" />
         <ol>
@@ -226,17 +232,17 @@ function Testing() {
 function Journal() {
   return (
     <section className="page-section">
-      <PageHead tag="Competition journal" lines={['Preparation, rules', 'and lessons learnt.']} />
-      <div className="columns" data-reveal="stagger" data-step="120">
+      <PageHead tag="RoboCupJunior / Journal" lines={['Our progress', 'with Bob.']} />
+      <div className="columns">
         {journalEntries.map(({ tag, title, text }) => (
           <article key={title} className="column" data-item>
             <span className="mono">{tag}</span>
-            <h3>{title}</h3>
+            <h2>{title}</h2>
             <p>{text}</p>
           </article>
         ))}
       </div>
-      <dl className="facts" data-reveal="stagger" data-from="left" data-step="70">
+      <dl className="facts">
         {eventFacts.map(({ label, value }) => (
           <div key={label} data-item>
             <dt className="mono">{label}</dt>
@@ -244,7 +250,7 @@ function Journal() {
           </div>
         ))}
       </dl>
-      <h2 className="sub-title mono">Gallery</h2>
+      <h2 className="sub-title mono">Photos and project work</h2>
       <div className="gallery">
         {galleryItems.map((item) => (
           <GalleryItem key={item.id} item={item} />
@@ -257,31 +263,34 @@ function Journal() {
 function About() {
   return (
     <section className="page-section">
-      <PageHead tag="About the project" lines={['Engineering for', 'a real task.']} />
+      <PageHead tag="About our team" lines={['Why we are', 'building Bob.']} />
       <div className="split split-even">
-        <div className="prose" data-reveal="stagger" data-step="120">
-          <p data-item>
-            RoboCupJunior Line Rescue is a robotics competition in which an autonomous robot follows a line through a course, handles obstacles and intersections, and completes a rescue task.
+        <div className="prose">
+          <p>
+            We are building Bob with LEGO SPIKE Prime for RoboCupJunior Line Rescue. The challenge is to make a robot follow a line and respond to the course.
           </p>
-          <p data-item>
-            Our goal is a robot that behaves predictably. We build deliberately, record failures as clearly as successes, and change the design based on test evidence.
+          <p>
+            We want Bob to follow the line reliably. Testing will help us find problems and decide what to change.
+          </p>
+          <p>
+            We are not attempting survivor pickup this season. It is worth only 3 points, so we are focusing on following the line well.
           </p>
         </div>
         <div>
           <h2 className="ledger-title mono">Team</h2>
-          <div className="ledger ledger-tight" data-reveal="stagger" data-step="90">
+          <div className="ledger ledger-tight">
             {teamMembers.map(({ name, role, confirmed }) => (
               <div key={name} className="ledger-row" data-item>
                 <strong>{name}</strong>
                 <span>{role}</span>
-                <span className="status status-needed mono">{confirmed ? 'Confirmed' : 'Role TBC'}</span>
+                <span className={`status status-${confirmed ? 'confirmed' : 'needed'} mono`}>{confirmed ? 'Listed' : 'Role not listed'}</span>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      <div className="repo-row" data-reveal="stagger" data-step="100">
+      <div className="repo-row">
         {REPO_URL ? (
           <a className="btn btn-solid" href={REPO_URL} rel="noreferrer" data-item>
             <GitBranch size={16} aria-hidden="true" />
@@ -290,7 +299,7 @@ function About() {
           </a>
         ) : (
           <p className="placeholder-link mono" data-item>
-            <GitBranch size={16} aria-hidden="true" /> Repository URL to be supplied
+            <GitBranch size={16} aria-hidden="true" /> We have not linked the repository yet.
           </p>
         )}
         <ul className="notes" data-item>
@@ -308,8 +317,8 @@ const VIEWS = { home: Home, robot: Robot, testing: Testing, journal: Journal, ab
 function App() {
   const rootRef = useRef(null);
   const mainRef = useRef(null);
-  const firstPage = useRef(true);
   const [page, setPage] = useState(readPage);
+  const previousPage = useRef(page);
   useSiteMotion(rootRef, page);
 
   useEffect(() => {
@@ -320,10 +329,8 @@ function App() {
 
   useEffect(() => {
     document.title = page === 'home' ? 'Bob the Build · RoboCupJunior Line Rescue' : `${TITLES[page]} · RoboCupJunior Line Rescue`;
-    if (firstPage.current) {
-      firstPage.current = false;
-      return;
-    }
+    if (previousPage.current === page) return;
+    previousPage.current = page;
     window.scrollTo({ top: 0, behavior: 'instant' });
     mainRef.current?.focus({ preventScroll: true });
   }, [page]);
@@ -345,11 +352,11 @@ function App() {
       <div className="scroll-progress" aria-hidden="true" />
 
       <header className="site-header">
-        <a href={href('home')} className="brand-lockup" aria-label="RoboCupJunior Line Rescue home">
+        <a href={href('home')} className="brand-lockup" aria-label="Spare Change Studios home">
           <span className="brand-stack" aria-hidden="true">
-            <span>ROBO</span>
-            <span>CUP</span>
-            <span>JUNIOR</span>
+            <span>SPARE</span>
+            <span>CHANGE</span>
+            <span>STUDIOS</span>
           </span>
         </a>
 

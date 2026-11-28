@@ -5,6 +5,7 @@ import { prefersReducedMotion, watchVisibility } from '../motion';
 export default function RobotSchematic() {
   const ref = useRef(null);
 
+  // TODO(team): Update these callouts when the build measurements are recorded.
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return undefined;
@@ -26,9 +27,9 @@ export default function RobotSchematic() {
 
   return (
     <svg ref={ref} className="schematic" viewBox="0 0 640 560" role="img" aria-labelledby="schem-title schem-desc">
-      <title id="schem-title">Illustrative top-down schematic of a line rescue robot</title>
+      <title id="schem-title">Concept drawing of Bob the Build</title>
       <desc id="schem-desc">
-        A generic diagram marking the hub, line sensors, drive wheels and chassis. It is not a CAD model and component positions are illustrative.
+        A not-to-scale sketch showing Bob’s hub, line sensors, drive wheels and chassis. Green on the left means turn left, green on the right means turn right, and green on both sides means U-turn.
       </desc>
 
       <g className="schem-layer schem-grid">
@@ -61,7 +62,7 @@ export default function RobotSchematic() {
       <g className="schem-layer">
         <path className="schem-track" d="M170 60H350" />
         <path className="scan-beam" d="M180 60V120" />
-        <text className="dim mono-label" x="170" y="46">CONCEPTUAL TRACK + SENSOR SCAN</text>
+        <text className="dim mono-label" x="170" y="46">GREEN MARKERS: LEFT / RIGHT / U-TURN</text>
       </g>
 
       <g className="schem-layer">
@@ -80,7 +81,7 @@ export default function RobotSchematic() {
       <g className="mono-text">
         <g className="callout">
           <text x="450" y="94">01 LINE SENSORS</text>
-          <text x="450" y="108" className="sub">count and position TBC</text>
+          <text x="450" y="108" className="sub">details not recorded</text>
         </g>
         <g className="callout">
           <text x="450" y="279">02 SPIKE PRIME HUB</text>
@@ -88,13 +89,13 @@ export default function RobotSchematic() {
         </g>
         <g className="callout">
           <text x="450" y="344">03 DRIVE WHEELS</text>
-          <text x="450" y="358" className="sub">type and size TBC</text>
+          <text x="450" y="358" className="sub">details not recorded</text>
         </g>
         <g className="callout">
           <text x="450" y="424">04 CHASSIS</text>
           <text x="450" y="438" className="sub">layout illustrative</text>
         </g>
-        <text className="callout dim" x="260" y="532" textAnchor="middle">WIDTH — TBC</text>
+        <text className="callout dim" x="260" y="532" textAnchor="middle">SIZE NOT RECORDED</text>
       </g>
     </svg>
   );

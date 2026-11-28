@@ -110,9 +110,9 @@ export default function GreenSignals() {
         role="img"
         aria-labelledby="gs-title gs-desc"
       >
-        <title id="gs-title">How Bob the Build reacts to green markers</title>
+        <title id="gs-title">How Bob turns at green markers</title>
         <desc id="gs-desc">
-          Top-down diagrams of a robot following a black line. Green on the left of the line means turn left, green on the right means turn right, and green on both sides means U-turn.
+          When Bob sees green on the left, it turns left. When it sees green on the right, it turns right. When it sees green on both sides, it makes a U-turn.
         </desc>
         {greenCases.map(({ id }, i) => (
           <g key={id} className="gs-scene" transform={`translate(${sceneX(i)} 0)`}>
@@ -148,7 +148,7 @@ export default function GreenSignals() {
         ))}
       </ol>
       <figcaption className="fig-caption mono">
-        Conceptual top-down diagram · green markers sit beside the black line · not measured robot data
+        Bob turns left or right for a green marker on that side, and makes a U-turn when green appears on both sides.
       </figcaption>
     </figure>
   );

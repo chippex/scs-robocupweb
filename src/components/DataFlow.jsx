@@ -80,8 +80,8 @@ export default function DataFlow() {
   return (
     <figure className="flow">
       <svg ref={ref} viewBox="0 0 640 118" role="img" aria-labelledby="flow-title flow-desc">
-        <title id="flow-title">Conceptual control pipeline</title>
-        <desc id="flow-desc">Sensors feed processing, which drives motor control, which produces robot movement.</desc>
+        <title id="flow-title">How Bob uses sensor readings</title>
+        <desc id="flow-desc">Bob’s colour sensors send line readings to its program, which controls the motors.</desc>
         <path className="flow-route" d={route} fill="none" />
         {[0, 1, 2].map((i) => (
           <path key={i} className="flow-link draw" d={`M${i * (BOX_W + GAP) + BOX_W} ${Y + BOX_H / 2}H${(i + 1) * (BOX_W + GAP)}`} />
@@ -103,7 +103,7 @@ export default function DataFlow() {
         </g>
         <circle className="flow-pulse" r="4" />
       </svg>
-      <figcaption className="fig-caption mono">Conceptual pipeline · not a wiring diagram</figcaption>
+      <figcaption className="fig-caption mono">How Bob’s sensor readings guide its movement.</figcaption>
     </figure>
   );
 }

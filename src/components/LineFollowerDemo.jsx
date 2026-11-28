@@ -53,7 +53,7 @@ export default function LineFollowerDemo() {
       leftRef.current.classList.toggle('is-lit', dir === 'left');
       rightRef.current.classList.toggle('is-lit', dir === 'right');
       readoutRef.current.textContent =
-        dir === 'straight' ? 'Line centred · drive forward' : dir === 'left' ? 'Line drifts left · steer left' : 'Line drifts right · steer right';
+        dir === 'straight' ? 'Demo: Bob follows a centred line' : dir === 'left' ? 'Demo: Bob steers left toward the line' : 'Demo: Bob steers right toward the line';
       junctionAt.forEach((at, i) => markerRefs.current[i].classList.toggle('is-near', Math.abs(l - at) < 34));
     };
 
@@ -115,13 +115,13 @@ export default function LineFollowerDemo() {
             <rect ref={rightRef} className="demo-sensor" x="16" y="3" width="7" height="7" />
             <path ref={scanRef} className="demo-scan" d="M0 -14V14" />
           </g>
-          <text className="fade-label demo-label" x="24" y="40">CONCEPTUAL · NOT MEASURED ROBOT DATA</text>
+          <text className="fade-label demo-label" x="24" y="40">A DEMO OF THE IDEA, NOT A RECORDING OF BOB</text>
         </svg>
       </div>
       <div className="demo-bar">
         <p className="demo-readout" ref={readoutRef} aria-live="off" />
         <button type="button" className="btn" onClick={toggle} aria-pressed={playing}>
-          {playing ? 'Pause demo' : 'Play demo'}
+          {playing ? 'Pause line-follow demo' : 'Play line-follow demo'}
         </button>
       </div>
     </div>

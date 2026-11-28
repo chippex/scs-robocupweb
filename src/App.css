@@ -299,7 +299,7 @@ html {
   display: flex;
   justify-content: space-between;
   gap: 22px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--ink);
 }
 
 .meta-text {
@@ -445,6 +445,25 @@ html {
   padding-top: 40px;
 }
 
+.band-section:not(.split-demo) {
+  padding-top: 52px;
+}
+
+.split-demo {
+  padding-top: 68px;
+  padding-bottom: 12px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+}
+
+.split-demo > div:first-child {
+  grid-column: 2;
+}
+
+.split-demo > .demo {
+  grid-column: 1;
+  grid-row: 1;
+}
+
 .section-head {
   margin-bottom: 20px;
 }
@@ -539,6 +558,16 @@ html {
 .split-even {
   align-items: start;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+@media (min-width: 1200px) {
+  body {
+    overflow-x: clip;
+  }
+
+  .hero-visual {
+    margin-right: calc((min(1400px, calc(100vw - 48px)) - 100vw) / 2);
+  }
 }
 
 .band-section .btn {
@@ -772,7 +801,7 @@ h3 {
 
 .spec-list > div {
   display: grid;
-  grid-template-columns: minmax(110px, 0.5fr) minmax(0, 1.5fr) 14px;
+  grid-template-columns: minmax(110px, 0.5fr) minmax(0, 1.5fr);
   gap: 16px;
   align-items: baseline;
   padding: 10px 0;
@@ -791,10 +820,14 @@ h3 {
 
 .spec-list dd {
   margin: 0;
+  display: flex;
+  align-items: baseline;
   font-weight: 600;
 }
 
 .spec-list .status {
+  flex: none;
+  margin-left: auto;
   padding: 0;
   text-align: right;
 }
@@ -1020,6 +1053,18 @@ h3 {
   border-color: rgba(23, 27, 30, 0.5);
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ---------- Line-follower demo ---------- */
 .demo {
   border-top: 1px solid var(--ink);
@@ -1223,7 +1268,7 @@ h3 {
   border-top: 1px solid var(--navy);
 }
 
-.column h3 {
+.column h2 {
   margin: 10px 0 6px;
 }
 
@@ -1268,18 +1313,20 @@ h3 {
 /* ---------- Gallery ---------- */
 .gallery {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 20px 24px;
   align-items: start;
 }
 
 .g-wide,
-.g-narrow {
-  grid-column: span 1;
+.g-narrow { grid-column: span 2; }
+
+.gallery-item:nth-child(4):nth-last-child(2) {
+  grid-column: 2 / span 2;
 }
 
-.g-narrow {
-  grid-column: span 5;
+.gallery-item:nth-child(5):last-child {
+  grid-column: 4 / span 2;
 }
 
 .gallery-item {
@@ -1317,6 +1364,12 @@ h3 {
   height: 100%;
 }
 
+.gallery-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .gallery-art svg {
   width: 100%;
   height: 100%;
@@ -1346,7 +1399,7 @@ h3 {
   justify-content: space-between;
   gap: 16px;
   padding: 10px 0 8px;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--navy);
   font-size: 1rem;
 }
 
@@ -1466,7 +1519,6 @@ h3 {
   opacity: 0;
 }
 
-.motion-on [data-reveal='stagger'] [data-item],
 .motion-on [data-reveal='steps'] [data-item] {
   opacity: 0;
 }
@@ -1536,6 +1588,12 @@ h3 {
     gap: 28px;
   }
 
+  .split-demo > div:first-child,
+  .split-demo > .demo {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
   .page-head-row {
     flex-direction: column;
     align-items: flex-start;
@@ -1561,7 +1619,7 @@ h3 {
   }
 
   .gallery {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
   .steps ol {
@@ -1581,6 +1639,14 @@ h3 {
 
   .band-section {
     padding-top: 28px;
+  }
+
+  .band-section:not(.split-demo) {
+    padding-top: 28px;
+  }
+
+  .split-demo {
+    padding-top: 38px;
   }
 
   .top-meta,
@@ -1608,7 +1674,7 @@ h3 {
   }
 
   .spec-list > div {
-    grid-template-columns: 1fr 14px;
+    grid-template-columns: 1fr;
     gap: 2px 12px;
   }
 
@@ -1616,9 +1682,8 @@ h3 {
     grid-column: 1 / -1;
   }
 
-  .spec-list .status {
-    grid-row: 2;
-    grid-column: 2;
+  .spec-list dd {
+    grid-column: 1;
   }
 
   .tab-list {
@@ -1627,6 +1692,16 @@ h3 {
 
   .gallery {
     grid-template-columns: 1fr;
+  }
+
+  .g-wide,
+  .g-narrow {
+    grid-column: span 1;
+  }
+
+  .gallery-item:nth-child(4):nth-last-child(2),
+  .gallery-item:nth-child(5):last-child {
+    grid-column: auto;
   }
 
   .steps ol {

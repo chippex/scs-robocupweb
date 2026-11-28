@@ -11,7 +11,7 @@ export const EASE = {
   signal: 'linear',
 };
 
-export const TIME = { fast: 350, base: 800, draw: 1400, loopDelay: 900 };
+export const TIME = { fast: 350, draw: 1400, loopDelay: 900 };
 
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,13 +44,6 @@ export function watchVisibility(el, { start, stop }, threshold = 0.25) {
     document.removeEventListener('visibilitychange', sync);
   };
 }
-
-const FROM = {
-  up: { prop: 'translateY', from: 24 },
-  down: { prop: 'translateY', from: -24 },
-  left: { prop: 'translateX', from: -32 },
-  right: { prop: 'translateX', from: 32 },
-};
 
 const WIPE_FROM = {
   left: 'inset(0% 100% 0% 0%)',
@@ -97,19 +90,6 @@ const reveals = {
     const runs = drawIn(el);
     el.querySelectorAll('.rule-node').forEach((node) => runs.push(...nodeFlash(node, TIME.draw * 0.55)));
     return runs;
-  },
-
-  stagger: (el) => {
-    const { prop, from } = FROM[el.dataset.from] || FROM.up;
-    return [
-      animate(el.querySelectorAll('[data-item]'), {
-        opacity: [0, 1],
-        [prop]: [from, 0],
-        duration: TIME.base,
-        delay: stagger(el.dataset.step ? Number(el.dataset.step) : 80),
-        ease: EASE.quart,
-      }),
-    ];
   },
 
   wipe: (el) => {
@@ -176,36 +156,50 @@ export function useSiteMotion(rootRef, page) {
     if (!root || prefersReducedMotion()) return undefined;
 
     const html = document.documentElement;
-    html.classList.add('motion-on');
+    const cleanups = [];
+    try {
+      html.classList.add('motion-on');
 
-    const intro = animate('.site-header .brand-lockup, .site-header .nav-item', {
-      opacity: [0, 1],
-      translateY: [-8, 0],
-      duration: 600,
-      delay: stagger(40, { start: 300 }),
-      ease: EASE.quart,
-    });
+      const intro = animate('.site-header .brand-lockup, .site-header .nav-item', {
+        opacity: [0, 1],
+        translateY: [-8, 0],
+        duration: 600,
+        delay: stagger(40, { start: 300 }),
+        ease: EASE.quart,
+      });
+      cleanups.push(() => intro.revert());
 
-    const progress = root.querySelector('.scroll-progress');
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const max = html.scrollHeight - window.innerHeight;
-      if (progress) utils.set(progress, { scaleX: max > 0 ? window.scrollY / max : 0 });
-    };
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    update();
+      const progress = root.querySelector('.scroll-progress');
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        try {
+          const max = html.scrollHeight - window.innerHeight;
+          if (progress) utils.set(progress, { scaleX: max > 0 ? window.scrollY / max : 0 });
+        } catch (error) {
+          html.classList.remove('motion-on');
+          console.error('Scroll progress motion could not update.', error);
+        }
+      };
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      cleanups.push(() => window.removeEventListener('scroll', onScroll));
+      update();
 
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      intro.revert();
+      return () => {
+        cleanups.reverse().forEach((cleanup) => cleanup());
+        html.classList.remove('motion-on');
+      };
+    } catch (error) {
       html.classList.remove('motion-on');
-    };
+      cleanups.reverse().forEach((cleanup) => cleanup());
+      console.error('Site shell motion could not start.', error);
+      return undefined;
+    }
   }, [rootRef]);
 
   // Per page: nav indicator, reveals, hero timeline and button affordances.
@@ -213,95 +207,126 @@ export function useSiteMotion(rootRef, page) {
     const root = rootRef.current;
     if (!root || prefersReducedMotion()) return undefined;
 
+    const html = document.documentElement;
     const running = [];
+    const arrowCleanups = [];
+    let revealObserver;
+    let onResize;
+    let onScroll;
+    let active = true;
     const track = (items) => running.push(...items.filter(Boolean));
-
-    root.querySelectorAll('[data-reveal="draw"], [data-reveal="chart"], [data-reveal="divider"], .hero-visual').forEach((el) => {
-      const paths = svg.createDrawable(el.querySelectorAll('.draw'));
-      utils.set(paths, { draw: '0 0' });
-      drawables.set(el, paths);
-    });
-
-    if (root.querySelector('.hero-layout')) track([runHero(root)]);
-
-    const observed = new Map();
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          revealObserver.unobserve(entry.target);
-          const el = observed.get(entry.target);
-          const run = reveals[el.dataset.reveal];
-          if (run) track(run(el));
-        });
-      },
-      { threshold: 0.2, rootMargin: '0px 0px -8% 0px' },
-    );
-    // A fully clipped element reports no visible area, so wipes are watched through their parent.
-    root.querySelectorAll('[data-reveal]').forEach((el) => {
-      const target = el.dataset.reveal === 'wipe' ? el.parentElement : el;
-      observed.set(target, el);
-      revealObserver.observe(target);
-    });
-
-    // The indicator lives in the shell, so its animation is deliberately not reverted with the page.
-    const indicator = root.querySelector('.nav-indicator');
-    const link = root.querySelector('.main-nav .nav-item[aria-current]');
-    const place = (instant) => {
-      if (!link || !indicator) return;
-      const target = { translateX: link.offsetLeft, translateY: link.offsetTop + link.offsetHeight + 4, width: link.offsetWidth, opacity: 1 };
-      if (instant) utils.set(indicator, target);
-      else animate(indicator, { ...target, duration: 650, ease: EASE.expo });
-    };
-    place(false);
-    const onResize = () => place(true);
-    window.addEventListener('resize', onResize);
-
-    const parallax = Array.from(root.querySelectorAll('[data-parallax]'));
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      parallax.forEach((el) => {
-        const rect = el.parentElement.getBoundingClientRect();
-        if (rect.bottom < -200 || rect.top > window.innerHeight + 200) return;
-        const offset = rect.top + rect.height / 2 - window.innerHeight / 2;
-        utils.set(el, { translateY: utils.clamp(-offset * Number(el.dataset.parallax), -40, 40) });
-      });
-    };
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    };
-    if (parallax.length) {
-      window.addEventListener('scroll', onScroll, { passive: true });
-      update();
-    }
-
-    const arrowCleanups = Array.from(root.querySelectorAll('.btn')).map((btn) => {
-      const arrow = btn.querySelector('.btn-arrow');
-      if (!arrow) return () => {};
-      const nudge = () => animate(arrow, { translateX: 6, duration: TIME.fast, ease: EASE.expo });
-      const settle = () => animate(arrow, { translateX: 0, duration: 450, ease: EASE.soft });
-      btn.addEventListener('pointerenter', nudge);
-      btn.addEventListener('pointerleave', settle);
-      btn.addEventListener('focus', nudge);
-      btn.addEventListener('blur', settle);
-      return () => {
-        btn.removeEventListener('pointerenter', nudge);
-        btn.removeEventListener('pointerleave', settle);
-        btn.removeEventListener('focus', nudge);
-        btn.removeEventListener('blur', settle);
-      };
-    });
-
-    return () => {
-      revealObserver.disconnect();
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('scroll', onScroll);
+    const cleanup = () => {
+      active = false;
+      revealObserver?.disconnect();
+      if (onResize) window.removeEventListener('resize', onResize);
+      if (onScroll) window.removeEventListener('scroll', onScroll);
       arrowCleanups.forEach((fn) => fn());
-      running.forEach((a) => a.revert?.());
+      running.forEach((animation) => animation.revert?.());
       drawables.clear();
     };
+
+    try {
+      root.querySelectorAll('[data-reveal="draw"], [data-reveal="chart"], [data-reveal="divider"], .hero-visual').forEach((el) => {
+        const paths = svg.createDrawable(el.querySelectorAll('.draw'));
+        utils.set(paths, { draw: '0 0' });
+        drawables.set(el, paths);
+      });
+
+      if (root.querySelector('.hero-layout')) track([runHero(root)]);
+
+      const observed = new Map();
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            try {
+              revealObserver.unobserve(entry.target);
+              const el = observed.get(entry.target);
+              const run = reveals[el.dataset.reveal];
+              if (run) track(run(el));
+            } catch (error) {
+              html.classList.remove('motion-on');
+              console.error('A page reveal could not run.', error);
+            }
+          });
+        },
+        { threshold: 0.2, rootMargin: '0px 0px -8% 0px' },
+      );
+      // A fully clipped element reports no visible area, so wipes are watched through their parent.
+      root.querySelectorAll('[data-reveal]').forEach((el) => {
+        const target = el.dataset.reveal === 'wipe' ? el.parentElement : el;
+        observed.set(target, el);
+        revealObserver.observe(target);
+      });
+
+      // The indicator lives in the shell, so its animation is deliberately not reverted with the page.
+      const indicator = root.querySelector('.nav-indicator');
+      const link = root.querySelector('.main-nav .nav-item[aria-current]');
+      const place = (instant) => {
+        if (!link || !indicator) return;
+        const target = { translateX: link.offsetLeft, translateY: link.offsetTop + link.offsetHeight + 4, width: link.offsetWidth, opacity: 1 };
+        if (instant) utils.set(indicator, target);
+        else animate(indicator, { ...target, duration: 650, ease: EASE.expo });
+      };
+      place(false);
+      onResize = () => place(true);
+      window.addEventListener('resize', onResize);
+      document.fonts.ready.then(() => {
+        if (active) place(true);
+      }).catch((error) => {
+        if (active) html.classList.remove('motion-on');
+        console.error('The navigation indicator could not be repositioned after fonts loaded.', error);
+      });
+
+      const parallax = Array.from(root.querySelectorAll('[data-parallax]'));
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        try {
+          parallax.forEach((el) => {
+            const rect = el.parentElement.getBoundingClientRect();
+            if (rect.bottom < -200 || rect.top > window.innerHeight + 200) return;
+            const offset = rect.top + rect.height / 2 - window.innerHeight / 2;
+            utils.set(el, { translateY: utils.clamp(-offset * Number(el.dataset.parallax), -40, 40) });
+          });
+        } catch (error) {
+          html.classList.remove('motion-on');
+          console.error('Parallax motion could not update.', error);
+        }
+      };
+      onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(update);
+      };
+      if (parallax.length) {
+        window.addEventListener('scroll', onScroll, { passive: true });
+        update();
+      }
+
+      root.querySelectorAll('.btn').forEach((btn) => {
+        const arrow = btn.querySelector('.btn-arrow');
+        if (!arrow) return;
+        const nudge = () => animate(arrow, { translateX: 6, duration: TIME.fast, ease: EASE.expo });
+        const settle = () => animate(arrow, { translateX: 0, duration: 450, ease: EASE.soft });
+        btn.addEventListener('pointerenter', nudge);
+        btn.addEventListener('pointerleave', settle);
+        btn.addEventListener('focus', nudge);
+        btn.addEventListener('blur', settle);
+        arrowCleanups.push(() => {
+          btn.removeEventListener('pointerenter', nudge);
+          btn.removeEventListener('pointerleave', settle);
+          btn.removeEventListener('focus', nudge);
+          btn.removeEventListener('blur', settle);
+        });
+      });
+
+      return cleanup;
+    } catch (error) {
+      html.classList.remove('motion-on');
+      cleanup();
+      console.error('Page motion could not start.', error);
+      return undefined;
+    }
   }, [rootRef, page]);
 }
