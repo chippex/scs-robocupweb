@@ -66,10 +66,10 @@ export const greenCases = [
 ];
 
 export const logEntries = [
-  { phase: '01', date: 'Date to be supplied', title: 'Concept and rules review', text: 'Placeholder entry. Record the first design goals and what the rules require the robot to do.', status: 'pending' },
-  { phase: '02', date: 'Date to be supplied', title: 'First chassis build', text: 'Placeholder entry. Record the first build, sensor placement and what was learned from it.', status: 'pending' },
-  { phase: '03', date: 'Date to be supplied', title: 'Code and debugging', text: 'Placeholder entry. Record code changes, bugs found and how they were fixed.', status: 'pending' },
-  { phase: '04', date: 'Date to be supplied', title: 'Competition preparation', text: 'Placeholder entry. Record practice runs and final adjustments before the event.', status: 'pending' },
+  { phase: '01', date: 'Early Preparation', title: 'Team and challenge', text: 'The team has assigned responsibilities and is organizing its work around the RoboCupJunior Line Rescue challenge.', status: 'pending' },
+  { phase: '02', date: 'Design Phase', title: 'Robot planning', text: 'Planning is focused on a LEGO SPIKE Prime robot, its sensor placement and the design choices needed for line rescue.', status: 'pending' },
+  { phase: '03', date: 'Programming Phase', title: 'Sensing and control', text: 'Development focuses on line-following logic and exploring colour detection for course cues, without assuming unverified sensor results.', status: 'pending' },
+  { phase: '04', date: 'Testing Phase', title: 'Reliability and preparation', text: 'Testing will focus on repeatable line tracking, debugging and preparing the robot for RoboCupJunior. Measurements and results are not yet recorded here.', status: 'pending' },
 ];
 
 export const testingRows = [
@@ -82,14 +82,17 @@ export const testingRows = [
 export const testRuns = [];
 
 export const journalEntries = [
-  { tag: 'Rules', title: 'Rules research', text: 'What the Line Rescue rules require, and how each requirement shaped a design decision.' },
-  { tag: 'Practice', title: 'Practice runs', text: 'What each practice session tested, what happened, and what changed afterwards.' },
-  { tag: 'Reflection', title: 'Lessons learnt', text: 'Reflections written after runs and events, including what did not work.' },
+  { tag: 'Early Preparation', title: 'Team formation and roles', text: 'The team has organized responsibilities: Malhar leads, Shubhangi handles graphic design, and Ritu and Adit work as coders. The shared focus is preparing for RoboCupJunior Line Rescue.' },
+  { tag: 'Design Phase', title: 'Robot planning', text: 'Planning centers on a LEGO SPIKE Prime robot that can follow a line and respond to course features. Chassis layout, wheel arrangement and sensor placement remain design considerations to evaluate.' },
+  { tag: 'Programming Phase', title: 'Line-following logic', text: 'The control logic is being developed around reading the line, deciding how to steer and driving the motors. The team is considering how to make those decisions clear and easier to debug.' },
+  { tag: 'Sensor Exploration', title: 'Computer vision and colour detection', text: 'The team is exploring computer-vision ideas and colour detection for recognizing the black line and possible course markers. Sensor readings can vary with surface and lighting, so thresholds and behaviour need careful evaluation.' },
+  { tag: 'Testing Phase', title: 'Testing and reliability', text: 'Testing and debugging should examine how consistently the robot follows the line, responds to intersections and recovers when it loses the line. No test metrics or completed results are claimed here.' },
+  { tag: 'Competition Preparation', title: 'Preparing for RoboCupJunior', text: 'Preparation is focused on reviewing the Line Rescue task, refining the robot and recording observations from practice. The competition is in the second week of December (December 8–14); no exact day is confirmed.' },
 ];
 
 export const eventFacts = [
-  { label: 'Event', value: 'To be supplied' },
-  { label: 'Date', value: 'To be supplied' },
+  { label: 'Event', value: 'RoboCupJunior' },
+  { label: 'Date', value: 'Second week of December (December 8–14)' },
   { label: 'Venue', value: 'To be supplied' },
   { label: 'Result', value: 'To be supplied' },
 ];
@@ -102,10 +105,10 @@ export const galleryItems = [
 ];
 
 export const teamMembers = [
-  { name: 'Adit Jayden Paul', role: 'Coder', confirmed: true, chip: true },
-  { name: 'Ritu Pawar', role: 'Lead Coder', confirmed: true },
-  { name: 'Malhar Mane', role: 'Robotics', confirmed: true },
-  { name: 'Shubhangi Das', role: 'Team Member', confirmed: false },
+  { name: 'Adit Jayden Paul', role: 'Coder', confirmed: true },
+  { name: 'Ritu Pawar', role: 'Coder', confirmed: true },
+  { name: 'Malhar Mane', role: 'Team Leader', confirmed: true },
+  { name: 'Shubhangi Das', role: 'Graphic Designer', confirmed: true },
 ];
 
 export const repoNotes = [

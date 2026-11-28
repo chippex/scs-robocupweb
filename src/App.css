@@ -976,14 +976,6 @@ h3 {
   border-top: 1px solid var(--ink);
 }
 
-.name-chip {
-  display: inline-block;
-  width: 18px;
-  height: 18px;
-  margin-left: 5px;
-  vertical-align: -3px;
-}
-
 .ledger-tight .ledger-row:first-child {
   border-top: 0;
 }

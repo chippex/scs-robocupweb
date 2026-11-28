@@ -25,7 +25,6 @@ import GalleryItem from './components/GalleryItem';
 import CircuitTraces from './components/CircuitTraces';
 import DataFlow from './components/DataFlow';
 import GreenSignals from './components/GreenSignals';
-import waffleChip from './assets/waffle-chip.svg';
 import './App.css';
 
 const PAGES = navItems.map(({ id }) => id);
@@ -271,12 +270,9 @@ function About() {
         <div>
           <h2 className="ledger-title mono">Team</h2>
           <div className="ledger ledger-tight" data-reveal="stagger" data-step="90">
-            {teamMembers.map(({ name, role, confirmed, chip }) => (
+            {teamMembers.map(({ name, role, confirmed }) => (
               <div key={name} className="ledger-row" data-item>
-                <strong>
-                  {name}
-                  {chip && <img className="name-chip" src={waffleChip} alt="Waffle chip" width="18" height="18" />}
-                </strong>
+                <strong>{name}</strong>
                 <span>{role}</span>
                 <span className="status status-needed mono">{confirmed ? 'Confirmed' : 'Role TBC'}</span>
               </div>
