@@ -54,18 +54,20 @@ export const specRows = [
   { label: 'Robot', value: 'Bob the Build', status: 'confirmed' },
   { label: 'Platform', value: 'LEGO SPIKE Prime', status: 'confirmed' },
   { label: 'Competition', value: 'RoboCupJunior Line Rescue', status: 'confirmed' },
-  { label: 'Sensing', value: 'Colour sensors for the black line and green markers', status: 'confirmed' },
+  { label: 'Sensing', value: 'Colour sensors for reading the black line', status: 'confirmed' },
   { label: 'Drive motors', value: 'We have not recorded the motor details yet.', status: 'needed' },
   { label: 'Wheels', value: 'We have not recorded the wheel details yet.', status: 'needed' },
   { label: 'Dimensions & mass', value: 'We have not recorded Bob’s size or mass yet.', status: 'needed' },
 ];
 
 export const greenCases = [
-  { id: 'left', label: 'Green on the left', action: 'Turn left' },
-  { id: 'right', label: 'Green on the right', action: 'Turn right' },
+  { id: 'left', label: 'Green only on the left', action: 'Go straight' },
+  { id: 'right', label: 'Green only on the right', action: 'Turn right' },
+  { id: 'diagonal', label: 'Green on the diagonal (bottom-left and top-right)', action: 'Turn left' },
   { id: 'both', label: 'Green on both sides', action: 'U-turn' },
 ];
 
+// TODO(team): Confirm what Bob does with green on the other diagonal (top-left and bottom-right).
 export const logEntries = [
   { phase: '01', date: 'Early Preparation', title: 'Our team and the challenge', text: 'We have assigned team roles and are planning Bob for RoboCupJunior Line Rescue.', status: 'pending' },
   { phase: '02', date: 'Design Phase', title: 'Planning Bob', text: 'We are planning the LEGO SPIKE Prime build, including where the colour sensors should sit.', status: 'pending' },
@@ -87,7 +89,7 @@ export const journalEntries = [
   { tag: 'Early Preparation', title: 'Our team and roles', text: 'We have divided the work across the team: Malhar is our roboticist, Shubhangi designs graphics, and Ritu and Adit code. We are preparing Bob for RoboCupJunior Line Rescue.' },
   { tag: 'Design Phase', title: 'Planning Bob’s robot', text: 'We are planning a LEGO SPIKE Prime robot for line rescue. We still need to settle and record details such as the chassis layout, wheels and sensor placement.' },
   { tag: 'Programming Phase', title: 'Working on line following', text: 'We are developing the logic for reading the line, choosing how to steer and controlling the motors. We want the code to be clear enough to debug as we test.' },
-  { tag: 'Sensor Exploration', title: 'Trying colour detection', text: 'Bob uses colour readings to find the black line and green markers. Surface and lighting can affect readings, so we check them during testing.' },
+  { tag: 'Sensor Exploration', title: 'Trying colour detection', text: 'We use colour readings to follow the black line. Surface and lighting can affect readings, so we check them during testing.' },
   { tag: 'Testing Phase', title: 'Testing Bob’s reliability', text: 'We need to check how Bob follows the line, handles intersections and responds if it loses the line. We have not added test results or measurements yet.' },
   { tag: 'Competition Preparation', title: 'Getting ready for RoboCupJunior', text: 'We are reviewing the Line Rescue task and preparing Bob for the event. RoboCupJunior is in the second week of December (December 8–14); we do not have a confirmed competition day.' },
 ];

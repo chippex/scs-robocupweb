@@ -178,7 +178,7 @@ function Robot() {
         <div>
           <h2 className="sub-title mono">How Bob responds to green</h2>
           <p className="lede">
-            Green markers appear at the sides of the line, never in place of it. When Bob sees green on the left, it turns left. When it sees green on the right, it turns right. When it sees green on both sides, it makes a U-turn.
+            Green markers appear at the sides of the line, never in place of it. At a + intersection, one green marker only on the left means Bob goes straight, and one only on the right means it turns right. Green on the bottom-left and top-right diagonal means Bob turns left, while green on both sides means it makes a U-turn. With no green marker, Bob goes straight.
           </p>
         </div>
         <GreenSignals />

@@ -80,8 +80,8 @@ export default function DataFlow() {
   return (
     <figure className="flow">
       <svg ref={ref} viewBox="0 0 640 118" role="img" aria-labelledby="flow-title flow-desc">
-        <title id="flow-title">How Bob uses sensor readings</title>
-        <desc id="flow-desc">Bob’s colour sensors send line readings to its program, which controls the motors.</desc>
+        <title id="flow-title">How Bob responds to green markers at an intersection</title>
+        <desc id="flow-desc">At a plus intersection, a single green marker only on the left means go straight, a single marker only on the right means turn right, green on the bottom-left and top-right diagonal means turn left, and markers on both sides mean a U-turn.</desc>
         <path className="flow-route" d={route} fill="none" />
         {[0, 1, 2].map((i) => (
           <path key={i} className="flow-link draw" d={`M${i * (BOX_W + GAP) + BOX_W} ${Y + BOX_H / 2}H${(i + 1) * (BOX_W + GAP)}`} />
@@ -103,7 +103,7 @@ export default function DataFlow() {
         </g>
         <circle className="flow-pulse" r="4" />
       </svg>
-      <figcaption className="fig-caption mono">How Bob’s sensor readings guide its movement.</figcaption>
+      <figcaption className="fig-caption mono">At a plus intersection, one green marker only on the left means go straight, one only on the right means turn right, the bottom-left and top-right diagonal means turn left, and markers on both sides mean a U-turn.</figcaption>
     </figure>
   );
 }

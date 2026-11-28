@@ -29,7 +29,7 @@ export default function RobotSchematic() {
     <svg ref={ref} className="schematic" viewBox="0 0 640 560" role="img" aria-labelledby="schem-title schem-desc">
       <title id="schem-title">Concept drawing of Bob the Build</title>
       <desc id="schem-desc">
-        A not-to-scale sketch showing Bob’s hub, line sensors, drive wheels and chassis. Green on the left means turn left, green on the right means turn right, and green on both sides means U-turn.
+        A not-to-scale sketch showing Bob’s hub, line sensors, drive wheels and chassis. At a plus intersection, a single green marker only on the left means go straight, a single marker only on the right means turn right, green on the bottom-left and top-right diagonal means turn left, and markers on both sides mean a U-turn.
       </desc>
 
       <g className="schem-layer schem-grid">
@@ -62,7 +62,7 @@ export default function RobotSchematic() {
       <g className="schem-layer">
         <path className="schem-track" d="M170 60H350" />
         <path className="scan-beam" d="M180 60V120" />
-        <text className="dim mono-label" x="170" y="46">GREEN MARKERS: LEFT / RIGHT / U-TURN</text>
+        <text className="dim mono-label" x="170" y="46">LEFT ONLY: STRAIGHT · RIGHT ONLY: RIGHT · DIAGONAL: LEFT · BOTH SIDES: U-TURN</text>
       </g>
 
       <g className="schem-layer">
