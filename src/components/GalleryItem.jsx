@@ -16,6 +16,30 @@ export default function GalleryItem({ item }) {
     if (caption.current) animate(caption.current, { translateY: 0, duration: 600, ease: EASE.soft });
   };
 
+  if (item.video) {
+    return (
+      <figure className="gallery-item gallery-video">
+        <div className="gallery-frame">
+          <video
+            src={item.video}
+            poster={item.poster}
+            controls
+            preload="metadata"
+            playsInline
+            aria-label="Track testing video of Bob the Build"
+          />
+        </div>
+        <figcaption>
+          <span className="gallery-caption">
+            <span className="mono">{item.tag}</span>
+            <strong>{item.title}</strong>
+          </span>
+          <span className="gallery-note">{item.note}</span>
+        </figcaption>
+      </figure>
+    );
+  }
+
   return (
     <figure className={`gallery-item ${item.span}`}>
       <button
@@ -40,7 +64,7 @@ export default function GalleryItem({ item }) {
                 decoding="async"
                 width={item.width}
                 height={item.height}
-                style={{ objectFit: item.fit || 'cover' }}
+                style={{ objectFit: item.fit || 'cover', objectPosition: item.position }}
               />
             ) : (
               <span className="gallery-art" ref={art} aria-hidden="true">

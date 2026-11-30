@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, GitBranch } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useSiteMotion } from './motion';
 import {
   eventFacts,
@@ -8,19 +8,15 @@ import {
   logEntries,
   navItems,
   overviewFacts,
-  repoNotes,
-  REPO_URL,
   robotFocus,
   specRows,
   teamMembers,
   testingRows,
-  testRuns,
 } from './content';
 import SectionHead, { Divider, MaskLine } from './components/SectionHead';
 import RobotSchematic from './components/RobotSchematic';
 import RobotExplorer from './components/RobotExplorer';
 import LineFollowerDemo from './components/LineFollowerDemo';
-import ResultsChart from './components/ResultsChart';
 import GalleryItem from './components/GalleryItem';
 import CircuitTraces from './components/CircuitTraces';
 import DataFlow from './components/DataFlow';
@@ -74,7 +70,7 @@ function Home() {
         </div>
 
         <div className="top-meta">
-          <span className="meta-text">RoboCupJunior Line Rescue</span>
+          <span className="meta-text">RoboCupJunior Rescue Line</span>
           <span className="meta-text meta-right">LEGO SPIKE Prime robot project</span>
         </div>
 
@@ -86,7 +82,7 @@ function Home() {
             </h1>
             <p className="hero-by hero-sub">We are <strong>Spare Change Studios</strong>.</p>
             <p className="hero-lede hero-sub">
-              We are building Bob for RoboCupJunior Line Rescue. Bob uses LEGO SPIKE Prime and is designed to follow a black line with colour sensors.
+              We are building Bob for RoboCupJunior Rescue Line. Bob uses LEGO SPIKE Prime and is designed to follow a black line with colour sensors.
             </p>
             <div className="hero-cta">
               <a href={href('robot')} className="btn btn-solid">
@@ -207,7 +203,6 @@ function Testing() {
               </div>
             ))}
           </div>
-          <ResultsChart data={testRuns} />
         </div>
       </div>
 
@@ -267,13 +262,10 @@ function About() {
       <div className="split split-even">
         <div className="prose">
           <p>
-            We are building Bob with LEGO SPIKE Prime for RoboCupJunior Line Rescue. The challenge is to make a robot follow a line and respond to the course.
+            We are building Bob with LEGO SPIKE Prime for RoboCupJunior Rescue Line. The challenge is to make a robot follow a line and respond to the course.
           </p>
           <p>
             We want Bob to follow the line reliably. Testing will help us find problems and decide what to change.
-          </p>
-          <p>
-            We are not attempting survivor pickup this season. It is worth only 3 points, so we are focusing on following the line well.
           </p>
         </div>
         <div>
@@ -290,24 +282,6 @@ function About() {
         </div>
       </div>
 
-      <div className="repo-row">
-        {REPO_URL ? (
-          <a className="btn btn-solid" href={REPO_URL} rel="noreferrer" data-item>
-            <GitBranch size={16} aria-hidden="true" />
-            <span>Open repository</span>
-            <ArrowUpRight className="btn-arrow" size={16} aria-hidden="true" />
-          </a>
-        ) : (
-          <p className="placeholder-link mono" data-item>
-            <GitBranch size={16} aria-hidden="true" /> We have not linked the repository yet.
-          </p>
-        )}
-        <ul className="notes" data-item>
-          {repoNotes.map((note) => (
-            <li key={note}>{note}</li>
-          ))}
-        </ul>
-      </div>
     </section>
   );
 }
@@ -328,7 +302,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    document.title = page === 'home' ? 'Bob the Build · RoboCupJunior Line Rescue' : `${TITLES[page]} · RoboCupJunior Line Rescue`;
+    document.title = page === 'home' ? 'Bob the Build · RoboCupJunior Rescue Line' : `${TITLES[page]} · RoboCupJunior Rescue Line`;
     if (previousPage.current === page) return;
     previousPage.current = page;
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -377,7 +351,7 @@ function App() {
       <footer className="site-footer">
         <CircuitTraces preset="band" className="band-circuit" />
         <div className="footer-row">
-          <span className="mono">RoboCupJunior Line Rescue · LEGO SPIKE Prime</span>
+          <span className="mono">RoboCupJunior Rescue Line · LEGO SPIKE Prime</span>
           <nav className="footer-links" aria-label="Footer">
             {navItems.filter(({ id }) => id !== page).map(({ id, label }) => (
               <a key={id} className="mono" href={href(id)}>{label}</a>

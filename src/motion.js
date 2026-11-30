@@ -64,10 +64,6 @@ const drawIn = (el) => {
   if (labels.length) {
     runs.push(animate(labels, { opacity: [0, 1], translateY: [6, 0], duration: 700, delay: stagger(100, { start: 500 }), ease: EASE.quart }));
   }
-  const bars = el.querySelectorAll('.bar');
-  if (bars.length) {
-    runs.push(animate(bars, { scaleY: [0, 1], duration: 900, delay: stagger(80, { start: 700 }), ease: EASE.expo }));
-  }
   return runs;
 };
 
@@ -100,7 +96,6 @@ const reveals = {
   },
 
   draw: drawIn,
-  chart: drawIn,
 
   // Development log: a trace runs left to right and each step node lights as it arrives.
   steps: (el) => {
@@ -226,7 +221,7 @@ export function useSiteMotion(rootRef, page) {
     };
 
     try {
-      root.querySelectorAll('[data-reveal="draw"], [data-reveal="chart"], [data-reveal="divider"], .hero-visual').forEach((el) => {
+      root.querySelectorAll('[data-reveal="draw"], [data-reveal="divider"], .hero-visual').forEach((el) => {
         const paths = svg.createDrawable(el.querySelectorAll('.draw'));
         utils.set(paths, { draw: '0 0' });
         drawables.set(el, paths);
