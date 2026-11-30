@@ -1,0 +1,98 @@
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--navy);
+  pointer-events: none;
+}
+
+.intro-background,
+.intro-curtain {
+  position: absolute;
+  inset: 0;
+}
+
+.intro-background {
+  background: var(--ivory);
+}
+
+.intro-stage {
+  position: relative;
+  width: min(1120px, 94vw, calc((100dvh - 100px) * 1.6667));
+  text-align: center;
+}
+
+.intro-graphic {
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.intro-technical {
+  fill: none;
+  stroke: var(--ivory);
+  stroke-width: 1;
+  opacity: 0.3;
+}
+
+.intro-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.intro-orbit {
+  opacity: 0.45;
+}
+
+.intro-letter {
+  font-family: var(--sans);
+  font-size: 130px;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  fill: var(--ivory);
+  fill-opacity: 0;
+  stroke: var(--ivory);
+  stroke-width: 1;
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.intro-route {
+  fill: none;
+  stroke: none;
+}
+
+.intro-dot {
+  fill: var(--ivory);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.intro-meta {
+  font-family: var(--mono);
+  font-size: clamp(0.58rem, 1.2vw, 0.7rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ivory);
+  opacity: 0;
+}
+
+.intro-meta-top {
+  margin-bottom: -20px;
+}
+
+.intro-meta-bottom {
+  margin-top: -20px;
+}
+
+.intro-curtain {
+  background: var(--ivory);
+  transform: translateY(100%);
+}

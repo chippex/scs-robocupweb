@@ -21,6 +21,7 @@ import GalleryItem from './components/GalleryItem';
 import CircuitTraces from './components/CircuitTraces';
 import DataFlow from './components/DataFlow';
 import GreenSignals from './components/GreenSignals';
+import Intro from './components/Intro';
 import './App.css';
 
 const PAGES = navItems.map(({ id }) => id);
@@ -313,6 +314,7 @@ function App() {
 
   return (
     <div className="page-shell" ref={rootRef}>
+      <Intro />
       <a
         className="skip-link"
         href="#main"
