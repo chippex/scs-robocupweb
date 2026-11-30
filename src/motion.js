@@ -120,7 +120,7 @@ const runHero = (root) => {
   tl.add('.hero-bg', { opacity: [0, 1], duration: 1000, ease: EASE.draw }, 0)
     .add('.hero-layout .top-meta', { opacity: [0, 1], duration: 700, ease: EASE.quart }, 100)
     .add('.hero-layout .headline .mask-inner', { translateY: ['110%', '0%'], duration: 1100, delay: stagger(110) }, 200)
-    .add('.hero-sub', { opacity: [0, 1], translateY: [14, 0], duration: 900, delay: stagger(120), ease: EASE.quart }, 700)
+    .add('.hero-sub', { opacity: [0, 1], translateY: [14, 0], duration: 600, delay: stagger(120), ease: EASE.quart }, 250)
     .add('.hero-cta > *', { opacity: [0, 1], translateX: [-16, 0], duration: 700, delay: stagger(90) }, 900)
     .add(
       visual,

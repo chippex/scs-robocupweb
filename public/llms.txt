@@ -1,0 +1,8 @@
+# Bob the Build
+> Website for Bob, a LEGO SPIKE Prime robot built by Spare Change Studios for RoboCupJunior Rescue Line.
+## Pages
+- [Home](https://scs-robocupweb.chippex.workers.dev/): overview of the project
+- [Robot](https://scs-robocupweb.chippex.workers.dev/#/robot): how Bob follows the line and handles the course
+- [Testing](https://scs-robocupweb.chippex.workers.dev/#/testing): testing notes and development log
+- [Journal](https://scs-robocupweb.chippex.workers.dev/#/journal): preparation notes, photos and the track testing video
+- [About](https://scs-robocupweb.chippex.workers.dev/#/about): the team and the project
