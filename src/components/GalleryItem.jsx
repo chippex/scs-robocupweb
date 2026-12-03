@@ -1,11 +1,10 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { animate } from 'animejs';
 import { EASE } from '../motion';
 
-export default function GalleryItem({ item }) {
+export default function GalleryItem({ item, onOpen }) {
   const art = useRef(null);
   const caption = useRef(null);
-  const [open, setOpen] = useState(false);
 
   const raise = () => {
     if (art.current) animate(art.current, { scale: 1.05, duration: 800, ease: EASE.expo });
@@ -18,7 +17,7 @@ export default function GalleryItem({ item }) {
 
   if (item.video) {
     return (
-      <figure className="gallery-item gallery-video">
+      <figure className="gallery-item gallery-video" id="track-testing-video">
         <div className="gallery-frame">
           <video
             src={item.video}
@@ -45,14 +44,15 @@ export default function GalleryItem({ item }) {
       <button
         type="button"
         className="gallery-open"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        aria-haspopup={item.src ? 'dialog' : undefined}
+        onClick={(event) => item.src && onOpen(item.id, event.currentTarget)}
+        disabled={!item.src}
         onPointerEnter={raise}
         onPointerLeave={lower}
         onFocus={raise}
         onBlur={lower}
       >
-        <span className="gallery-frame" data-reveal="wipe" data-from={item.from}>
+        <span className="gallery-frame">
           <span className="wipe-inner">
             {item.src ? (
               <img
@@ -82,7 +82,6 @@ export default function GalleryItem({ item }) {
           <strong>{item.title}</strong>
         </span>
       </button>
-      {open && <figcaption className="gallery-note">{item.note}</figcaption>}
     </figure>
   );
 }

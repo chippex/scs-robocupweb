@@ -1,8 +1,8 @@
 export const navItems = [
   { id: 'home', label: 'Home' },
   { id: 'robot', label: 'Robot' },
-  { id: 'testing', label: 'Testing' },
-  { id: 'journal', label: 'Journal' },
+  { id: 'progress', label: 'Progress' },
+  { id: 'faq', label: 'FAQ' },
   { id: 'about', label: 'About' },
 ];
 
@@ -23,20 +23,20 @@ export const pipelineStages = [
 export const robotFocus = [
   {
     id: 'line',
-    title: 'Following the black line',
+    title: 'How Bob follows the line',
     text: 'Bob’s colour sensors sit on the bottom of the robot. If Bob misses the line, we restart from the last checkpoint. We have made changes so Bob does not lose the line.',
     // TODO(team): list the specific measures that stop Bob losing the line
     points: ['Colour sensors on the bottom of the robot', 'Restart from the last checkpoint if Bob misses the line', 'Changes made so Bob does not lose the line'],
   },
   {
     id: 'control',
-    title: 'Motor control',
+    title: 'How Bob drives',
     text: 'We are working out how sensor readings should affect the left and right motors. We have not added details of the control program yet.',
     points: ['How the program reads sensors', 'How Bob chooses a direction', 'How the motors respond'],
   },
   {
     id: 'decisions',
-    title: 'Course features',
+    title: 'The course',
     text: 'Rescue Line robots must be fully autonomous: teams cannot provide a pre-mapped field, but calibration before a run is allowed. We are not attempting victim rescue this season.',
     points: [
       'The course uses 30 cm tiles and a black line 1–2 cm wide, with gaps up to 20 cm.',
@@ -66,12 +66,23 @@ export const greenCases = [
   { id: 'both', label: 'Green on both sides', action: 'U-turn' },
 ];
 
+// TODO(team): say how Bob handles each of these
+export const courseFeatures = [
+  { label: 'Gaps', text: 'The black line can have gaps up to 20 cm.' },
+  { label: 'Speed bumps', text: 'The course can contain speed bumps.' },
+  { label: 'Obstacles', text: 'The course can contain obstacles and debris.' },
+  { label: 'Intersections and dead ends', text: 'The course can include intersections and dead ends. Green squares mark intersections.' },
+  { label: 'Ramps', text: 'The course can include ramps.' },
+  { label: 'Seesaws', text: 'The course can include seesaws.' },
+  { label: 'Evacuation zone', text: 'The course includes an evacuation zone. We are not attempting victim rescue this season.' },
+];
+
 // TODO(team): Confirm what Bob does with green on the other diagonal (top-left and bottom-right).
 export const logEntries = [
   { phase: '01', date: 'Early Preparation', title: 'Our team and the challenge', text: 'We have assigned team roles and are planning Bob for RoboCupJunior Rescue Line.', status: 'pending' },
   { phase: '02', date: 'Design Phase', title: 'Planning Bob', text: 'We are planning the LEGO SPIKE Prime build, including where the colour sensors should sit.', status: 'pending' },
   { phase: '03', date: 'Programming Phase', title: 'Reading the line', text: 'We are working on line-following logic and Bob’s response to green markers.', status: 'pending' },
-  { phase: '04', date: 'Testing Phase', title: 'Checking reliability', text: 'We need to test line tracking, debug problems and prepare Bob for RoboCupJunior. We have not logged test measurements here yet.', status: 'pending' },
+  { phase: '04', date: 'Test Phase', title: 'Checking reliability', text: 'We need to test line tracking, debug problems and prepare Bob for RoboCupJunior. We have not logged test measurements here yet.', status: 'pending' },
 ];
 
 export const testingRows = [
@@ -88,7 +99,7 @@ export const journalEntries = [
   { tag: 'Programming Phase', title: 'Working on line following', text: 'We are developing the logic for reading the line, choosing how to steer and controlling the motors. We are also working on Bob’s response to green markers. We want the code to be clear enough to debug as we test.' },
   { tag: 'Sensor Exploration', title: 'Trying colour detection', text: 'We use colour sensors on the bottom of Bob to follow the black line. We check readings during testing because surface and lighting can affect them. We can calibrate the robot before a run.' },
   // TODO(team): Add recorded test observations and measurements.
-  { tag: 'Testing Phase', title: 'Testing Bob’s reliability', text: 'We have a track testing video of Bob. We have made changes so Bob does not lose the line; if Bob misses it, we restart from the last checkpoint. We have not added test measurements here yet.' },
+  { tag: 'Test Phase', title: 'Checking Bob’s reliability', text: 'We have a track testing video of Bob. We have made changes so Bob does not lose the line; if Bob misses it, we restart from the last checkpoint. We have not added test measurements here yet.' },
   { tag: 'Competition Preparation', title: 'Getting ready for RoboCupJunior', text: 'We are reviewing the Rescue Line task and preparing Bob for the event. We know the robot must be autonomous and cannot be given a pre-mapped field. We have not confirmed the competition day.' },
 ];
 
@@ -103,12 +114,26 @@ export const galleryItems = [
   { id: 'chassis-front', title: 'Chassis, front view', tag: 'Hardware', from: 'left', span: 'g-narrow', src: '/photos/robot-chassis-1.jpg', alt: 'A small wheeled robot faces the camera on a tabletop.', width: 1600, height: 1200, position: '50% 50%', note: 'Bob faces the camera on a tabletop.' },
   { id: 'sensors', title: 'Sensor mounting', tag: 'Electronics', from: 'down', span: 'g-narrow', src: '/photos/robot-sensors.jpg', alt: 'A white rectangular unit with two circular openings is mounted above black LEGO pieces.', width: 1600, height: 1200, note: 'A close view of the white unit and black LEGO pieces.' },
   { id: 'code', title: 'Code screenshot', tag: 'Software', from: 'up', span: 'g-narrow', src: '/photos/code-screenshot.png', alt: 'A block-based programming workspace with a coloured palette at the left and coloured blocks on the canvas.', width: 1600, height: 826, fit: 'contain', note: 'A block-based programming workspace.' },
-  { id: 'track-testing', title: 'Track testing', tag: 'Testing', video: '/videos/track-testing.mp4#t=0.1', note: 'A track testing run of Bob the Build.' },
+  { id: 'track-testing', title: 'Track testing', tag: 'Progress', video: '/videos/track-testing.mp4#t=0.1', note: 'A track testing run of Bob the Build.' },
+];
+
+// TODO(team): add other questions people actually ask us
+export const faqItems = [
+  { question: 'What is RoboCupJunior Rescue Line?', answer: 'We build an autonomous robot to follow a black line through a course with hazards and an evacuation zone.' },
+  { question: 'What is Bob?', answer: 'We built Bob, a LEGO SPIKE Prime robot, for RoboCupJunior Rescue Line.' },
+  { question: 'How does Bob follow the line?', answer: 'We use colour sensors on the bottom of Bob to read the black line and control the motors.' },
+  { question: 'What does Bob do when it sees green?', answer: 'We program Bob to go straight for green only on the left, turn right for green only on the right, and turn left for green on the bottom-left and top-right diagonal. With no green, Bob goes straight.' },
+  { question: 'What happens if Bob loses the line?', answer: 'We restart the run from the last checkpoint. We have made changes so Bob does not lose the line.' },
+  { question: 'Does Bob rescue victims?', answer: 'We are not attempting victim rescue this season; we are focusing on line following, intersections and obstacles.' },
+  { question: 'Is Bob fully autonomous?', answer: 'We must run Bob fully autonomously, without giving it a pre-mapped field. We may calibrate it before a run.' },
+  { question: 'What is on the course?', answer: 'We can encounter black lines, gaps, speed bumps, debris, obstacles, intersections, dead ends, ramps, seesaws and an evacuation zone. The course is made of tiles.' },
+  { question: 'Who is on the team?', answer: 'We introduce the team on our About page.', link: 'about', linkText: 'Meet the team' },
+  { question: 'Where can I see Bob running?', answer: 'We have a track testing video on our Progress page.', link: 'video', linkText: 'Watch the track testing video' },
 ];
 
 export const teamMembers = [
   { name: 'Adit Jayden Paul', role: 'Coder', confirmed: true },
   { name: 'Ritu Pawar', role: 'Coder', confirmed: true },
   { name: 'Malhar Mane', role: 'Roboticist', confirmed: true },
-  { name: 'Shubhangi Das', role: 'Graphic Designer', confirmed: true },
+  { name: 'Shubhangi Das', role: 'Graphic Design & Hardware', confirmed: true },
 ];

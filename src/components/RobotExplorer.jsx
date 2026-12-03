@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { animate, stagger } from 'animejs';
 import { EASE, prefersReducedMotion } from '../motion';
+import CheckpointDemo from './CheckpointDemo';
+import CourseExplorer from './CourseExplorer';
 
 export default function RobotExplorer({ items }) {
   const [index, setIndex] = useState(0);
@@ -17,7 +19,7 @@ export default function RobotExplorer({ items }) {
     const panel = panelRef.current;
     const run = animate(panel.querySelectorAll('[data-swap]'), {
       opacity: [0, 1],
-      translateX: [28, 0],
+      translateY: [12, 0],
       duration: 700,
       delay: stagger(70),
       ease: EASE.expo,
@@ -46,7 +48,8 @@ export default function RobotExplorer({ items }) {
 
   return (
     <div className="explorer">
-      <div className="tab-list" role="tablist" aria-label="Parts of Bob’s design" aria-orientation="vertical" onKeyDown={onKeyDown}>
+      <h2 className="visually-hidden">How Bob works</h2>
+      <div className="tab-list" role="tablist" aria-label="How Bob works" onKeyDown={onKeyDown}>
         {items.map((item, i) => (
           <button
             key={item.id}
@@ -75,6 +78,8 @@ export default function RobotExplorer({ items }) {
             <li key={point}>{point}</li>
           ))}
         </ul>
+        {active.id === 'line' && <CheckpointDemo />}
+        {active.id === 'decisions' && <CourseExplorer />}
       </div>
     </div>
   );

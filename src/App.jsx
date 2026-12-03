@@ -17,30 +17,38 @@ import SectionHead, { Divider, MaskLine } from './components/SectionHead';
 import RobotSchematic from './components/RobotSchematic';
 import RobotExplorer from './components/RobotExplorer';
 import LineFollowerDemo from './components/LineFollowerDemo';
-import GalleryItem from './components/GalleryItem';
+import CourseFootage from './components/CourseFootage';
+import CourseMap from './components/CourseMap';
+import Gallery from './components/Gallery';
 import CircuitTraces from './components/CircuitTraces';
 import DataFlow from './components/DataFlow';
 import GreenSignals from './components/GreenSignals';
+import GreenChooser from './components/GreenChooser';
 import Intro from './components/Intro';
+import FaqAccordion from './components/FaqAccordion';
 import './App.css';
 
 const PAGES = navItems.map(({ id }) => id);
 const TITLES = Object.fromEntries(navItems.map(({ id, label }) => [id, label]));
 
 const readPage = () => {
-  const id = window.location.hash.replace(/^#\/?/, '');
+  const id = window.location.hash.replace(/^#\/?/, '').split('?')[0];
+  if (id === 'testing' || id === 'journal') {
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#/progress`);
+    return 'progress';
+  }
   return PAGES.includes(id) ? id : 'home';
 };
 const href = (id) => (id === 'home' ? '#/' : `#/${id}`);
 
-function PageHead({ tag, lines, lede }) {
+function PageHead({ tag, lines, lede, animated = true }) {
   return (
     <header className="page-head">
       <Divider />
       <div className="page-head-row">
         <div>
           <p className="small-tag">{tag}</p>
-          <h1 className="page-title" data-reveal="mask">
+          <h1 className="page-title" data-reveal={animated ? 'mask' : undefined}>
             {lines.map((line) => (
               <MaskLine key={line}>{line}</MaskLine>
             ))}
@@ -83,14 +91,14 @@ function Home() {
             </h1>
             <p className="hero-by hero-sub">We are <strong>Spare Change Studios</strong>.</p>
             <p className="hero-lede hero-sub">
-              We are building Bob for RoboCupJunior Rescue Line. Bob uses LEGO SPIKE Prime and is designed to follow a black line with colour sensors.
+              We are building Bob, a LEGO SPIKE Prime robot designed to follow a black line using colour sensors, for RoboCupJunior Rescue Line.
             </p>
             <div className="hero-cta">
               <a href={href('robot')} className="btn btn-solid">
                 <span>Meet Bob</span>
                 <ArrowUpRight className="btn-arrow" size={16} aria-hidden="true" />
               </a>
-              <PageLink to="testing">Our testing</PageLink>
+              <PageLink to="progress">See our progress</PageLink>
             </div>
           </div>
 
@@ -112,7 +120,7 @@ function Home() {
 
       <section className="band-section split">
         <div>
-          <SectionHead tag="Bob the Build / Robot" lines={['How Bob follows', 'a line.']} />
+          <SectionHead tag="The robot" lines={['How Bob follows', 'a line.']} />
           <p className="lede">We are working out how Bob’s colour sensors can read the line and how the motors should respond.</p>
           <dl className="spec-list">
             {specRows.slice(0, 4).map(({ label, value, status }) => (
@@ -126,19 +134,30 @@ function Home() {
               </div>
             ))}
           </dl>
-          <PageLink to="robot">All robot details</PageLink>
+          <PageLink to="robot">Explore the robot</PageLink>
         </div>
-        <div className="panel">
+        <div className="panel home-study">
           <CircuitTraces preset="panel" className="panel-circuit" />
+          <figure className="home-photo">
+            <img
+              src="/photos/robot-chassis-1.jpg"
+              alt="Bob faces the camera on a tabletop."
+              width="1600"
+              height="1200"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption className="fig-caption mono">Bob the Build / Front view</figcaption>
+          </figure>
           <DataFlow />
         </div>
       </section>
 
       <section className="band-section split split-demo">
         <div>
-          <SectionHead tag="Robot demo / Testing" lines={['See how line', 'following works.']} />
+          <SectionHead tag="Progress" lines={['See how line', 'following works.']} />
           <p className="lede">This demo shows the idea behind line following. It is not a recording of Bob on a track.</p>
-          <PageLink to="testing">What we are testing</PageLink>
+          <PageLink to="progress">See our progress</PageLink>
         </div>
         <LineFollowerDemo />
       </section>
@@ -154,7 +173,7 @@ function Robot() {
         <RobotExplorer items={robotFocus} />
         <div className="panel panel-spec">
           <CircuitTraces preset="panel" className="panel-circuit" />
-          <h2 className="ledger-title mono">Bob’s details</h2>
+          <h2 className="ledger-title mono">Quick facts</h2>
           <dl className="spec-list spec-list-full">
             {specRows.map(({ label, value, status }) => (
               <div key={label} data-item>
@@ -173,41 +192,60 @@ function Robot() {
 
       <div className="split gs-split">
         <div>
-          <h2 className="sub-title mono">How Bob responds to green</h2>
+          <h2 className="sub-title mono">How Bob reads green</h2>
           <p className="lede">
             Green markers appear at the sides of the line, never in place of it. At a + intersection, one green marker only on the left means Bob goes straight, and one only on the right means it turns right. Green on the bottom-left and top-right diagonal means Bob turns left, while green on both sides means it makes a U-turn. With no green marker, Bob goes straight.
           </p>
         </div>
         <GreenSignals />
       </div>
+      <GreenChooser />
+      <h2 className="sub-title mono">Photos of Bob</h2>
+      <Gallery items={galleryItems} />
     </section>
   );
 }
 
-function Testing() {
+function Progress() {
+  const courseMapRef = useRef(null);
   return (
     <section className="page-section">
       <PageHead
-        tag="Testing Bob"
-        lines={['What we plan', 'to check on Bob.']}
+        tag="Progress"
+        lines={['What we have', 'done so far']}
+        animated={false}
         lede="We have not logged test measurements yet. This page shows what we plan to check as we test Bob."
       />
       <div className="split split-even">
-        <LineFollowerDemo />
         <div>
-          <div className="ledger ledger-tight">
-            {testingRows.map(({ test, measure, data }) => (
-              <div key={test} className="ledger-row" data-item>
-                <strong>{test}</strong>
-                <span>{measure}</span>
-                <span className="status status-needed mono">{data}</span>
-              </div>
-            ))}
-          </div>
+          <h2 className="sub-title mono" id="line-follow-demo">Try the line-follower demo</h2>
+          <LineFollowerDemo onProgress={(pose) => courseMapRef.current?.updateSimulation(pose)} />
+        </div>
+        <div>
+          <h2 className="sub-title mono">What we have tested</h2>
+          <table className="testing-table">
+            <thead>
+              <tr>
+                <th scope="col">Test</th>
+                <th scope="col">What we check</th>
+                <th scope="col">Our notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {testingRows.map(({ test, measure, data }) => (
+                <tr key={test} data-item>
+                  <th scope="row">{test}</th>
+                  <td>{measure}</td>
+                  <td><span className="status status-needed mono">{data}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
 
-      <h2 className="sub-title mono">What we are working on</h2>
+      <CourseMap ref={courseMapRef} />
+      <h2 className="sub-title mono">Our timeline</h2>
       <div className="steps" data-reveal="steps">
         <span className="steps-line" aria-hidden="true" />
         <ol>
@@ -221,23 +259,17 @@ function Testing() {
           ))}
         </ol>
       </div>
-    </section>
-  );
-}
-
-function Journal() {
-  return (
-    <section className="page-section">
-      <PageHead tag="RoboCupJunior / Journal" lines={['Our progress', 'with Bob.']} />
+      <h2 className="sub-title mono">Notes from the team</h2>
       <div className="columns">
         {journalEntries.map(({ tag, title, text }) => (
           <article key={title} className="column" data-item>
             <span className="mono">{tag}</span>
-            <h2>{title}</h2>
+            <h3>{title}</h3>
             <p>{text}</p>
           </article>
         ))}
       </div>
+      <h2 className="sub-title mono">Event details</h2>
       <dl className="facts">
         {eventFacts.map(({ label, value }) => (
           <div key={label} data-item>
@@ -246,12 +278,9 @@ function Journal() {
           </div>
         ))}
       </dl>
-      <h2 className="sub-title mono">Photos and project work</h2>
-      <div className="gallery">
-        {galleryItems.map((item) => (
-          <GalleryItem key={item.id} item={item} />
-        ))}
-      </div>
+      <CourseFootage />
+      <h2 className="sub-title mono">Photos and video</h2>
+      <Gallery items={galleryItems} />
     </section>
   );
 }
@@ -263,10 +292,10 @@ function About() {
       <div className="split split-even">
         <div className="prose">
           <p>
-            We are building Bob with LEGO SPIKE Prime for RoboCupJunior Rescue Line. The challenge is to make a robot follow a line and respond to the course.
+            We are Spare Change Studios, building Bob with LEGO SPIKE Prime for RoboCupJunior Rescue Line.
           </p>
           <p>
-            We want Bob to follow the line reliably. Testing will help us find problems and decide what to change.
+            Bob is designed to follow a black line using colour sensors. Our tests help us find problems and decide what to change.
           </p>
         </div>
         <div>
@@ -287,7 +316,11 @@ function About() {
   );
 }
 
-const VIEWS = { home: Home, robot: Robot, testing: Testing, journal: Journal, about: About };
+function Faq() {
+  return <section className="page-section"><PageHead tag="FAQ" lines={['Questions', 'about Bob.']} animated={false} /><FaqAccordion /></section>;
+}
+
+const VIEWS = { home: Home, robot: Robot, progress: Progress, faq: Faq, about: About };
 
 function App() {
   const rootRef = useRef(null);
@@ -310,6 +343,12 @@ function App() {
     mainRef.current?.focus({ preventScroll: true });
   }, [page]);
 
+  useEffect(() => {
+    if (page === 'progress' && window.location.hash.endsWith('?video')) {
+      document.getElementById('track-testing-video')?.scrollIntoView();
+    }
+  }, [page]);
+
   const View = VIEWS[page];
 
   return (
@@ -330,8 +369,8 @@ function App() {
       <header className="site-header">
         <a href={href('home')} className="brand-lockup" aria-label="Spare Change Studios home">
           <span className="brand-stack" aria-hidden="true">
-            <span>SPARE</span>
-            <span>CHANGE</span>
+            <span>SPARE </span>
+            <span>CHANGE </span>
             <span>STUDIOS</span>
           </span>
         </a>
