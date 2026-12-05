@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createTimeline, stagger, svg } from 'animejs';
-import { prefersReducedMotion } from '../motion';
+import { prefersReducedMotion, useMotionOK } from '../motion';
 import './Intro.css';
 
 const rows = [
@@ -10,9 +10,14 @@ const rows = [
 
 export default function Intro() {
   const [visible, setVisible] = useState(() => !prefersReducedMotion());
+  const enabled = useMotionOK();
   const rootRef = useRef(null);
 
   useLayoutEffect(() => {
+    if (!enabled) {
+      setVisible(false);
+      return undefined;
+    }
     if (!visible) return undefined;
     const root = rootRef.current;
     if (!root) return undefined;
@@ -48,11 +53,11 @@ export default function Intro() {
       const traces = root.querySelectorAll('.intro-draw');
       timeline = createTimeline({ defaults: { ease: 'outExpo' }, onComplete: finish });
       timeline
-        .add(root.querySelector('.intro-background'), { clipPath: ['inset(0% 0 0 0)', 'inset(0% 0 100% 0)'], duration: 700, ease: 'inOutExpo' }, 0)
+        .add(root.querySelector('.intro-background'), { opacity: [1, 0], duration: 700, ease: 'inOutExpo' }, 0)
         .add(root.querySelector('.intro-stage'), { translateY: [35, 0], scale: [0.9, 1], duration: 1100, ease: 'outExpo' }, 250)
         .add(traces, { strokeDashoffset: [1, 0], duration: 1100, delay: stagger(100), ease: 'inOutQuad' }, 380)
         .add(letters, { strokeDashoffset: [600, 0], duration: 800, delay: stagger(45), ease: 'inOutQuad' }, 480)
-        .add(letters, { fillOpacity: [0, 1], duration: 450, delay: stagger(45), ease: 'linear' }, 800)
+        .add(letters, { opacity: [0, 1], duration: 450, delay: stagger(45), ease: 'linear' }, 800)
         .add(letters, { translateY: [45, 0], scale: [0.84, 1], duration: 950, delay: stagger(45), ease: 'outElastic(1, .8)' }, 650)
         .add(root.querySelectorAll('.intro-meta'), { opacity: [0, 1], translateY: [16, 0], duration: 650, delay: stagger(180) }, 1000)
         .add(root.querySelector('.intro-dot'), { opacity: [0, 1], duration: 80 }, 1250)
@@ -60,7 +65,7 @@ export default function Intro() {
         .add(root.querySelector('.intro-dot'), { scaleX: [{ to: 1.4, duration: 100 }, { to: 1, duration: 450, ease: 'outElastic(1, .6)' }], scaleY: [{ to: 0.7, duration: 100 }, { to: 1, duration: 450, ease: 'outElastic(1, .6)' }] }, 2450)
         .add(root.querySelector('.intro-stage'), { opacity: [1, 0], translateY: [0, -32], scale: [1, 1.04], duration: 550, ease: 'inQuad' }, 3200)
         .add(root.querySelector('.intro-curtain'), { translateY: ['100%', '0%'], duration: 700, ease: 'inOutExpo' }, 3200)
-        .add(root, { clipPath: ['inset(0% 0 0 0)', 'inset(100% 0 0 0)'], duration: 700, ease: 'inOutExpo' }, 3700);
+        .add(root, { opacity: [1, 0], duration: 700, ease: 'inOutExpo' }, 3700);
     } catch (error) {
       console.error('Intro animation could not start.', error);
       finish();
@@ -77,7 +82,7 @@ export default function Intro() {
       timeline?.revert();
       html.style.overflow = previousOverflow;
     };
-  }, [visible]);
+  }, [visible, enabled]);
 
   if (!visible) return null;
 

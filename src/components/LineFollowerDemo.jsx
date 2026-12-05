@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { animate } from 'animejs';
-import { prefersReducedMotion, watchVisibility } from '../motion';
+import { motionOK, useMotionOK, watchVisibility } from '../motion';
 
 const PATH = 'M40 190H190C255 190 255 80 325 80S410 170 470 170H600';
 const PHASES = [
@@ -24,6 +24,7 @@ export default function LineFollowerDemo({ onProgress }) {
   const pathRef = useRef(null);
   const robotRef = useRef(null);
   const sensorsRef = useRef([]);
+  const sensorRuns = useRef([]);
   const wheelsRef = useRef([]);
   const treadRef = useRef([]);
   const readoutRef = useRef(null);
@@ -38,7 +39,7 @@ export default function LineFollowerDemo({ onProgress }) {
   const [playing, setPlaying] = useState(false);
   const [outcome, setOutcome] = useState('recover');
   const [phase, setPhase] = useState(0);
-  const [reduced, setReduced] = useState(prefersReducedMotion);
+  const reduced = !useMotionOK();
   const [finished, setFinished] = useState(false);
 
   useEffect(() => {
@@ -46,18 +47,16 @@ export default function LineFollowerDemo({ onProgress }) {
   }, [onProgress]);
 
   useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = () => {
-      setReduced(media.matches);
-      if (media.matches) {
-        playingRef.current = false;
-        setPlaying(false);
-        animationRef.current?.pause();
-      }
-    };
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, []);
+    if (reduced) {
+      playingRef.current = false;
+      setPlaying(false);
+      animationRef.current?.pause();
+      sensorRuns.current.forEach((run) => run?.pause());
+      sensorsRef.current.forEach((sensor) => {
+        if (sensor) sensor.style.opacity = sensor.dataset.lit === 'true' ? '1' : '0';
+      });
+    }
+  }, [reduced]);
 
   useEffect(() => {
     const path = pathRef.current;
@@ -109,7 +108,16 @@ export default function LineFollowerDemo({ onProgress }) {
         const x = p.x + ROBOT_SCALE * (17 * Math.cos(heading) - side * Math.sin(heading));
         const y = p.y + ROBOT_SCALE * (17 * Math.sin(heading) + side * Math.cos(heading));
         const hit = samples.some((sample) => Math.hypot(sample.x - x, sample.y - y) < 12);
-        sensorsRef.current[i].classList.toggle('is-lit', hit);
+        const sensor = sensorsRef.current[i];
+        if (sensor.dataset.lit !== String(hit)) {
+          sensor.dataset.lit = String(hit);
+          sensorRuns.current[i]?.pause();
+          if (motionOK() && visibleRef.current && !document.hidden) {
+            sensorRuns.current[i] = animate(sensor, { opacity: hit ? 1 : 0, duration: 250, ease: 'linear' });
+          } else {
+            sensor.style.opacity = hit ? '1' : '0';
+          }
+        }
         return hit;
       });
       readoutRef.current.textContent = `Left sensor: ${hits[0] ? 'line detected' : 'no line'} · Right sensor: ${hits[1] ? 'line detected' : 'no line'}`;
@@ -145,6 +153,17 @@ export default function LineFollowerDemo({ onProgress }) {
       if ((visibleRef.current || mapVisibleRef.current) && playingRef.current && !document.hidden) animation.play();
       else animation.pause();
     };
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        animation.pause();
+        sensorRuns.current.forEach((run) => run?.pause());
+        sensorsRef.current.forEach((sensor) => {
+          if (sensor) sensor.style.opacity = sensor.dataset.lit === 'true' ? '1' : '0';
+        });
+      }
+      else if (playingRef.current && (visibleRef.current || mapVisibleRef.current)) animation.play();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
     const stopWatching = watchVisibility(wrapRef.current, {
       start: () => {
         visibleRef.current = true;
@@ -168,8 +187,11 @@ export default function LineFollowerDemo({ onProgress }) {
     }, 0.1);
     return () => {
       stopWatching();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       if (stopWatchingMap) stopWatchingMap();
       animation.revert();
+      sensorRuns.current.forEach((run) => run?.pause());
+      sensorRuns.current = [];
       animationRef.current = null;
       drawRef.current = null;
     };
@@ -219,7 +241,7 @@ export default function LineFollowerDemo({ onProgress }) {
   const phaseLabel = outcome === 'fail' && phase === 3 ? 'Recovery failed; stopped off the line' : PHASES[phase].label;
 
   return (
-    <div className="demo" ref={wrapRef}>
+    <div className="demo card" ref={wrapRef}>
       <p className="demo-note">Illustration only: this is not Bob’s recorded behaviour or a map of the course. Sensor indicators and steering are conceptual.</p>
       <svg viewBox="0 0 640 280" className="demo-svg" role="img" aria-label="Illustrative line-following simulation: a robot drifts off a black line, searches and either recovers or stops">
         <path className="demo-grid" d="M0 140H640M0 70H640M0 210H640M160 0V280M320 0V280M480 0V280" />
@@ -232,12 +254,17 @@ export default function LineFollowerDemo({ onProgress }) {
             </g>
           ))}
           <rect className="demo-body" x="-18" y="-11" width="36" height="22" />
-          {[-7, 7].map((side, i) => <rect key={side} ref={(el) => { sensorsRef.current[i] = el; }} className="demo-sensor" x="14" y={side - 3} width="6" height="6" />)}
+          {[-7, 7].map((side, i) => (
+            <g key={side}>
+              <rect className="demo-sensor" x="14" y={side - 3} width="6" height="6" />
+              <rect ref={(el) => { sensorsRef.current[i] = el; }} className="demo-sensor-lit" x="14" y={side - 3} width="6" height="6" />
+            </g>
+          ))}
         </g>
       </svg>
       <div className="simulation-legend mono"><span><i className="simulation-sensor-on" /> Line detected</span><span><i /> No line detected</span></div>
       <p className="demo-readout" ref={readoutRef} />
-      <p className="simulation-status" aria-live="polite">{phaseLabel}</p>
+      <p className="simulation-status" aria-live="polite">{finished ? outcome === 'fail' ? 'Run stopped after the line loss.' : 'Run finished.' : phaseLabel}</p>
       <ol className="simulation-timeline" aria-label="Simulation timeline">
         {PHASES.filter((_, index) => outcome !== 'fail' || index < 4).map((item, index) => (
           <li key={item.at} aria-current={index === phase ? 'step' : undefined}>
@@ -254,7 +281,7 @@ export default function LineFollowerDemo({ onProgress }) {
       <div className="demo-bar">
         <div className="choice-list">
           <button type="button" className="btn" onClick={toggle}>{reduced ? 'Next step' : playing ? 'Pause' : 'Play'}</button>
-          <button type="button" className="btn" onClick={replay}>Replay</button>
+          <button type="button" className="btn" onClick={replay}>Restart</button>
           <button type="button" className="btn" onClick={reset}>Reset</button>
         </div>
       </div>

@@ -18,7 +18,10 @@ If you are developing a production application, we recommend using TypeScript wi
 
 ## Design rules
 
-- Keep corners sharp and use the existing notched corner cut.
-- Use hairline borders.
+- Tan is the page canvas, deep tan is decorative, and paper or ivory is used for cards. Ink is the primary text colour and ink-muted the secondary tone. Navy is the accent; navy-line, navy-tint and navy-tint-strong are used for borders, subtle fills and selected states. Green is reserved for green markers.
+- Use only the small (8px) and medium (14px) radius tokens for boxes; circles may use 50%.
+- Cards use paper, a navy-line hairline border, the medium radius and 24px padding.
+- Primary buttons are navy with ivory text; secondary buttons use a navy outline and ink text. Both use the small radius and a consistent 44px minimum height.
+- Page titles share one scale, section labels use the mono uppercase style, and card titles use one heading style.
+- Space sections by 64px and card groups by 24px, using 8, 16, 24, 40 and 64px for the general spacing rhythm. Keep paragraphs to approximately 36rem.
 - Do not add shadows or gradients.
-- Keep to the existing navy and ivory palette.

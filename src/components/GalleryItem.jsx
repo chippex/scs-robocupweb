@@ -1,24 +1,39 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { animate } from 'animejs';
-import { EASE } from '../motion';
+import { EASE, useMotionOK } from '../motion';
 
 export default function GalleryItem({ item, onOpen }) {
   const art = useRef(null);
   const caption = useRef(null);
+  const runs = useRef([]);
+  const enabled = useMotionOK();
+
+  useEffect(() => () => {
+    runs.current.forEach((run) => run.revert());
+    runs.current = [];
+    if (art.current) art.current.style.transform = '';
+    if (caption.current) caption.current.style.transform = '';
+  }, [enabled]);
 
   const raise = () => {
-    if (art.current) animate(art.current, { scale: 1.05, duration: 800, ease: EASE.expo });
-    if (caption.current) animate(caption.current, { translateY: -6, duration: 500, ease: EASE.expo });
+    if (!enabled) return;
+    runs.current.forEach((run) => run.pause());
+    runs.current = [];
+    if (art.current) runs.current.push(animate(art.current, { scale: 1.05, duration: 800, ease: EASE.expo }));
+    if (caption.current) runs.current.push(animate(caption.current, { translateY: -6, duration: 500, ease: EASE.expo }));
   };
   const lower = () => {
-    if (art.current) animate(art.current, { scale: 1, duration: 700, ease: EASE.soft });
-    if (caption.current) animate(caption.current, { translateY: 0, duration: 600, ease: EASE.soft });
+    if (!enabled) return;
+    runs.current.forEach((run) => run.pause());
+    runs.current = [];
+    if (art.current) runs.current.push(animate(art.current, { scale: 1, duration: 700, ease: EASE.soft }));
+    if (caption.current) runs.current.push(animate(caption.current, { translateY: 0, duration: 600, ease: EASE.soft }));
   };
 
   if (item.video) {
     return (
       <figure className="gallery-item gallery-video" id="track-testing-video">
-        <div className="gallery-frame">
+        <div className="gallery-frame card">
           <video
             src={item.video}
             poster={item.poster}
@@ -52,7 +67,7 @@ export default function GalleryItem({ item, onOpen }) {
         onFocus={raise}
         onBlur={lower}
       >
-        <span className="gallery-frame">
+        <span className="gallery-frame card">
           <span className="wipe-inner">
             {item.src ? (
               <img

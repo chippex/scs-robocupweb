@@ -1,32 +1,50 @@
 import { useEffect, useRef, useState } from 'react';
 import { animate, svg } from 'animejs';
-import { prefersReducedMotion } from '../motion';
+import { useMotionOK } from '../motion';
+import { greenChooserCases } from '../content';
 
-const choices = [
-  { id: 'left', label: 'Green only on the left', result: 'Bob goes straight', path: 'M100 178V20' },
-  { id: 'right', label: 'Green only on the right', result: 'Bob turns right', path: 'M100 178V70H175' },
-  { id: 'diagonal', label: 'Green on the diagonal', result: 'Bob turns left', path: 'M100 178V70H25' },
-  { id: 'none', label: 'No green marker', result: 'Bob goes straight', path: 'M100 178V20' },
-];
+export function GreenChooserScene({ choice, routeRef, robotRef, showResult = true }) {
+  const end = choice.id === 'right' ? [175, 70] : choice.id === 'diagonal' ? [25, 70] : [100, 20];
+  const robot = showResult ? end : [100, 178];
+  const sceneLabel = !showResult && choice.id === 'diagonal'
+    ? 'Green on the bottom-left and top-right diagonal'
+    : choice.label;
+  return (
+    <svg
+      viewBox="0 0 200 200"
+      className="choice-scene"
+      role="img"
+      aria-label={`${sceneLabel}. ${showResult ? `${choice.result}. ` : ''}Bob approaches from the bottom.`}
+    >
+      <rect className="gs-bg" width="200" height="200" />
+      <path className="gs-line" d="M100 0V200M0 70H200" />
+      {showResult && <path ref={routeRef} className="gs-route" d={choice.path} />}
+      {(choice.id === 'left' || choice.id === 'diagonal') && <rect className="gs-green" x="70" y="92" width="22" height="22" />}
+      {choice.id === 'right' && <rect className="gs-green" x="108" y="92" width="22" height="22" />}
+      {choice.id === 'diagonal' && <rect className="gs-green" x="108" y="20" width="22" height="22" />}
+      <g ref={robotRef} transform={`translate(${robot[0]} ${robot[1]})`}><rect className="gs-body" x="-10" y="-10" width="20" height="20" /></g>
+    </svg>
+  );
+}
 
 export default function GreenChooser() {
   const [index, setIndex] = useState(0);
   const route = useRef(null);
   const robot = useRef(null);
-  const choice = choices[index];
+  const choice = greenChooserCases[index];
+  const enabled = useMotionOK();
   useEffect(() => {
     const element = robot.current;
-    if (prefersReducedMotion()) return undefined;
+    if (!enabled) return undefined;
     const run = animate(element, { ...svg.createMotionPath(route.current), duration: 1600, ease: 'inOutSine' });
     return () => run.revert();
-  }, [index]);
-  const end = choice.id === 'right' ? [175, 70] : choice.id === 'diagonal' ? [25, 70] : [100, 20];
+  }, [index, enabled]);
   return (
-    <div className="green-chooser">
+    <div className="green-chooser card">
       <fieldset>
         <legend className="mono">Choose a marker</legend>
         <div className="choice-list">
-          {choices.map((item, i) => (
+          {greenChooserCases.map((item, i) => (
             <label key={item.id} className="radio-choice">
               <input type="radio" name="green-choice" checked={index === i} onChange={() => setIndex(i)} />
               <span>{item.label}</span>
@@ -34,15 +52,7 @@ export default function GreenChooser() {
           ))}
         </div>
       </fieldset>
-      <svg viewBox="0 0 200 200" className="choice-scene" role="img" aria-label={`${choice.label}. ${choice.result}. Bob approaches from the bottom.`}>
-        <rect className="gs-bg" width="200" height="200" />
-        <path className="gs-line" d="M100 0V200M0 70H200" />
-        <path ref={route} className="gs-route" d={choice.path} />
-        {(choice.id === 'left' || choice.id === 'diagonal') && <rect className="gs-green" x="70" y="92" width="22" height="22" />}
-        {choice.id === 'right' && <rect className="gs-green" x="108" y="92" width="22" height="22" />}
-        {choice.id === 'diagonal' && <rect className="gs-green" x="108" y="20" width="22" height="22" />}
-        <g ref={robot} transform={`translate(${end[0]} ${end[1]})`}><rect className="gs-body" x="-10" y="-10" width="20" height="20" /></g>
-      </svg>
+      <GreenChooserScene choice={choice} routeRef={route} robotRef={robot} />
       <p aria-live="polite">{choice.result}</p>
     </div>
   );

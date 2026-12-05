@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
-import { createTimeline, stagger, svg, utils } from 'animejs';
-import { EASE, prefersReducedMotion, watchVisibility } from '../motion';
+import { createTimeline, svg } from 'animejs';
+import { EASE, useMotionOK, watchVisibility } from '../motion';
 import { pipelineStages } from '../content';
 
 const BOX_W = 132;
@@ -12,27 +12,15 @@ const CYCLE = 4600;
 
 export default function DataFlow() {
   const ref = useRef(null);
+  const enabled = useMotionOK();
 
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || prefersReducedMotion()) return undefined;
+    if (!el || !enabled) return undefined;
 
-    const boxes = el.querySelectorAll('.flow-box');
-    const labels = el.querySelectorAll('.flow-label');
     const pulse = el.querySelector('.flow-pulse');
     const wheel = el.querySelector('.flow-wheel');
     const path = el.querySelector('.flow-route');
-    const links = svg.createDrawable(el.querySelectorAll('.flow-link'));
-    utils.set(links, { draw: '0 0' });
-    utils.set(boxes, { opacity: 0 });
-    utils.set(labels, { opacity: 0 });
-
-    // Played once when the diagram first enters the viewport.
-    const intro = createTimeline({ autoplay: false, defaults: { ease: EASE.quart } });
-    intro
-      .add(boxes, { opacity: [0, 1], translateY: [10, 0], duration: 700, delay: stagger(140) }, 0)
-      .add(labels, { opacity: [0, 1], duration: 600, delay: stagger(140) }, 200)
-      .add(links, { draw: ['0 0', '0 1'], duration: 900, delay: stagger(140), ease: EASE.draw }, 500);
 
     // The signal passes through each stage, then repeats quietly.
     const signal = createTimeline({ autoplay: false, loop: true, loopDelay: 1600 });
@@ -40,40 +28,18 @@ export default function DataFlow() {
       .add(pulse, { opacity: [0, 1], duration: 160 }, 0)
       .add(pulse, { ...svg.createMotionPath(path), duration: CYCLE, ease: EASE.signal }, 0)
       .add(pulse, { opacity: [1, 0], duration: 200 }, CYCLE - 200);
-    boxes.forEach((box, i) => {
-      signal.add(box, { fillOpacity: [0.04, 0.2, 0.04], duration: 700, ease: EASE.soft }, Math.max((CYCLE * i) / (boxes.length - 1) - 300, 0));
-    });
     signal.add(wheel, { rotate: [0, 180], duration: 1100, ease: EASE.expo }, CYCLE - 700);
 
-    let introDone = false;
-    let introStarted = false;
-    let active = false;
-    intro.then(() => {
-      introDone = true;
-      if (active) signal.play();
-    });
-
     const stopWatching = watchVisibility(el, {
-      start: () => {
-        active = true;
-        if (introDone) signal.play();
-        else if (!introStarted) {
-          introStarted = true;
-          intro.play();
-        }
-      },
-      stop: () => {
-        active = false;
-        signal.pause();
-      },
+      start: () => signal.play(),
+      stop: () => signal.pause(),
     });
 
     return () => {
       stopWatching();
-      intro.revert();
       signal.revert();
     };
-  }, []);
+  }, [enabled]);
 
   const route = `M${centre(0)} ${Y + BOX_H / 2}H${centre(3)}`;
 

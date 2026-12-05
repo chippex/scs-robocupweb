@@ -60,10 +60,17 @@ export const specRows = [
 ];
 
 export const greenCases = [
+  { id: 'none', label: 'No green marker', action: 'Go straight' },
   { id: 'left', label: 'Green only on the left', action: 'Go straight' },
   { id: 'right', label: 'Green only on the right', action: 'Turn right' },
   { id: 'diagonal', label: 'Green on the diagonal (bottom-left and top-right)', action: 'Turn left' },
-  { id: 'both', label: 'Green on both sides', action: 'U-turn' },
+];
+
+export const greenChooserCases = [
+  { id: 'left', label: 'Green only on the left', result: 'Bob goes straight', path: 'M100 178V20' },
+  { id: 'right', label: 'Green only on the right', result: 'Bob turns right', path: 'M100 178V70H175' },
+  { id: 'diagonal', label: 'Green on the diagonal', result: 'Bob turns left', path: 'M100 178V70H25' },
+  { id: 'none', label: 'No green marker', result: 'Bob goes straight', path: 'M100 178V20' },
 ];
 
 // TODO(team): say how Bob handles each of these
@@ -106,7 +113,7 @@ export const journalEntries = [
 // TODO(team): Confirm the competition day.
 export const eventFacts = [
   { label: 'Event', value: 'RoboCupJunior' },
-  { label: 'Date', value: 'Second week of December (December 8–14)' },
+  { label: 'Date', value: 'Not confirmed' },
 ];
 
 // TODO(team): Add more project photos when the team has images to share.
@@ -117,12 +124,24 @@ export const galleryItems = [
   { id: 'track-testing', title: 'Track testing', tag: 'Progress', video: '/videos/track-testing.mp4#t=0.1', note: 'A track testing run of Bob the Build.' },
 ];
 
+export const robotBlueprint = {
+  id: 'robot-blueprint',
+  title: 'Bob the Build robot blueprint',
+  tag: 'Blueprint',
+  src: '/blueprint/bob-robot-blueprint.jpg',
+  alt: 'A blueprint sheet with front, side and top drawings of Bob, a parts list and sensor-detail diagrams.',
+  width: 1262,
+  height: 903,
+  fit: 'contain',
+  note: 'The sheet shows front, side and top views, a parts list, colour-sensor detail and ultrasonic-sensor detail.',
+};
+
 // TODO(team): add other questions people actually ask us
 export const faqItems = [
   { question: 'What is RoboCupJunior Rescue Line?', answer: 'We build an autonomous robot to follow a black line through a course with hazards and an evacuation zone.' },
   { question: 'What is Bob?', answer: 'We built Bob, a LEGO SPIKE Prime robot, for RoboCupJunior Rescue Line.' },
   { question: 'How does Bob follow the line?', answer: 'We use colour sensors on the bottom of Bob to read the black line and control the motors.' },
-  { question: 'What does Bob do when it sees green?', answer: 'We program Bob to go straight for green only on the left, turn right for green only on the right, and turn left for green on the bottom-left and top-right diagonal. With no green, Bob goes straight.' },
+  { question: 'What does Bob do when it sees green?', answer: 'Bob goes straight with no green or green only on the left, turns right for green only on the right, and turns left for green on the bottom-left and top-right diagonal. Other marker patterns are to be added.' },
   { question: 'What happens if Bob loses the line?', answer: 'We restart the run from the last checkpoint. We have made changes so Bob does not lose the line.' },
   { question: 'Does Bob rescue victims?', answer: 'We are not attempting victim rescue this season; we are focusing on line following, intersections and obstacles.' },
   { question: 'Is Bob fully autonomous?', answer: 'We must run Bob fully autonomously, without giving it a pre-mapped field. We may calibrate it before a run.' },
@@ -132,8 +151,21 @@ export const faqItems = [
 ];
 
 export const teamMembers = [
-  { name: 'Adit Jayden Paul', role: 'Coder', confirmed: true },
+  { name: 'Adit Jayden Paul', role: 'Coder', confirmed: true, title: 'Co-captain', description: "Designed the website, worked on the robot's logic and helped with the poster." },
   { name: 'Ritu Pawar', role: 'Coder', confirmed: true },
-  { name: 'Malhar Mane', role: 'Roboticist', confirmed: true },
-  { name: 'Shubhangi Das', role: 'Graphic Design & Hardware', confirmed: true },
+  { name: 'Malhar Mane', role: 'Roboticist', confirmed: true, title: 'Captain', description: 'Built half of the robot and made the poster.' },
+  { name: 'Shubhangi Das', role: 'Graphic Design & Hardware', confirmed: true, description: 'Built half of the robot, made the presentation and worked on the robot\'s logic.' },
+];
+
+// TODO(team): ask the team what Ritu worked on, then add a description
+
+export const funFacts = [
+  'Bob is a LEGO SPIKE Prime robot built by Spare Change Studios for RoboCupJunior Rescue Line.',
+  'Rescue Line robots must be fully autonomous.',
+  'Teams cannot give the robot information about the field in advance.',
+  'Calibration before a run is allowed.',
+  'The course uses 30 cm tiles with a black line 1–2 cm wide.',
+  'Gaps in the line can be up to 20 cm.',
+  'Green markers are 25 mm squares.',
+  'The start tile is a checkpoint.',
 ];

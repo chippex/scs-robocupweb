@@ -53,7 +53,7 @@
   font-weight: 700;
   letter-spacing: -0.06em;
   fill: var(--ivory);
-  fill-opacity: 0;
+  opacity: 0;
   stroke: var(--ivory);
   stroke-width: 1;
   stroke-dasharray: 600;

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
-import { createTimeline, stagger, svg, utils } from 'animejs';
-import { EASE, prefersReducedMotion, watchVisibility } from '../motion';
+import { createTimeline } from 'animejs';
+import { EASE, useMotionOK, watchVisibility } from '../motion';
 import { greenCases } from '../content';
 
 const SCENE_W = 200;
@@ -10,6 +10,7 @@ const START_Y = 190;
 const SENSE_Y = 120;
 
 const ROUTES = {
+  none: `M${LINE_X} ${START_Y}V0`,
   left: `M${LINE_X} ${START_Y}V0`,
   right: `M${LINE_X} ${START_Y}V${JUNCTION_Y}H166`,
   diagonal: `M${LINE_X} ${START_Y}V${JUNCTION_Y}H34`,
@@ -18,11 +19,6 @@ const ROUTES = {
 
 function moves(id, tl, robot, turn, at) {
   const x = LINE_X;
-  if (id === 'both') {
-    tl.add(turn, { rotate: [0, 180], duration: 900, ease: EASE.expo }, at)
-      .add(robot, { translateY: [SENSE_Y, START_Y - 16], duration: 1100, ease: EASE.quart }, at + 950);
-    return at + 2050;
-  }
   const direction = id === 'diagonal' ? -1 : id === 'right' ? 1 : 0;
   if (direction === 0) {
     tl.add(robot, { translateY: [SENSE_Y, 0], duration: 1500, ease: EASE.quart }, at);
@@ -36,25 +32,13 @@ function moves(id, tl, robot, turn, at) {
 
 export default function GreenSignals() {
   const ref = useRef(null);
+  const enabled = useMotionOK();
 
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || prefersReducedMotion()) return undefined;
+    if (!el || !enabled) return undefined;
 
-    const lines = svg.createDrawable(el.querySelectorAll('.gs-line'));
-    const routes = svg.createDrawable(el.querySelectorAll('.gs-route'));
     const scenes = el.querySelectorAll('.gs-scene');
-    utils.set(lines, { draw: '0 0' });
-    utils.set(routes, { draw: '0 0' });
-    utils.set(el.querySelectorAll('.gs-robot'), { opacity: 0 });
-    utils.set(el.querySelectorAll('.gs-marker'), { opacity: 0 });
-
-    // Played once when the diagram first enters the viewport.
-    const intro = createTimeline({ autoplay: false });
-    intro
-      .add(lines, { draw: ['0 0', '0 1'], duration: 1200, delay: stagger(160), ease: EASE.draw }, 0)
-      .add(el.querySelectorAll('.gs-marker'), { opacity: [0, 1], scale: [0.4, 1], duration: 600, delay: stagger(120), ease: EASE.quart }, 900)
-      .add(routes, { draw: ['0 0', '0 1'], duration: 1000, delay: stagger(160), ease: EASE.draw }, 1300);
 
     // Each scene runs on its own offset so the three cases never move in lockstep.
     const loop = createTimeline({ autoplay: false, loop: true, loopDelay: 1400 });
@@ -62,47 +46,26 @@ export default function GreenSignals() {
       const id = greenCases[i].id;
       const robot = scene.querySelector('.gs-robot');
       const turn = scene.querySelector('.gs-turn');
-      const greens = scene.querySelectorAll('.gs-green');
       const x = LINE_X;
       const t0 = i * 450;
       loop
         .add(robot, { opacity: [0, 1], duration: 300 }, t0)
         .add(turn, { rotate: [0, 0], duration: 1 }, t0)
-        .add(robot, { translateX: [x, x], translateY: [START_Y, SENSE_Y], duration: 1500, ease: EASE.soft }, t0)
-        .add(greens, { strokeWidth: [1.5, 4, 1.5], duration: 700, ease: EASE.soft }, t0 + 1300);
+        .add(robot, { translateX: [x, x], translateY: [START_Y, SENSE_Y], duration: 1500, ease: EASE.soft }, t0);
       const end = moves(id, loop, robot, turn, t0 + 1700);
       loop.add(robot, { opacity: [1, 0], duration: 350 }, end + 500);
     });
 
-    let introDone = false;
-    let introStarted = false;
-    let active = false;
-    intro.then(() => {
-      introDone = true;
-      if (active) loop.play();
-    });
-
     const stopWatching = watchVisibility(el, {
-      start: () => {
-        active = true;
-        if (introDone) loop.play();
-        else if (!introStarted) {
-          introStarted = true;
-          intro.play();
-        }
-      },
-      stop: () => {
-        active = false;
-        loop.pause();
-      },
+      start: () => loop.play(),
+      stop: () => loop.pause(),
     });
 
     return () => {
       stopWatching();
-      intro.revert();
       loop.revert();
     };
-  }, []);
+  }, [enabled]);
 
   return (
     <figure className="gs">
@@ -123,10 +86,10 @@ export default function GreenSignals() {
                 <path className="gs-line" d={`M${LINE_X} 200V0`} />
                 <path className="gs-line" d={`M0 ${JUNCTION_Y}H${SCENE_W}`} />
                 <path className="gs-route" d={ROUTES[id]} transform="translate(0 0)" />
-                {(id === 'left' || id === 'diagonal' || id === 'both') && (
+                {(id === 'left' || id === 'diagonal') && (
                   <rect className="gs-green gs-marker" x={LINE_X - 30} y="92" width="22" height="22" />
                 )}
-                {(id === 'right' || id === 'both') && (
+                {id === 'right' && (
                   <rect className="gs-green gs-marker" x={LINE_X + 8} y="92" width="22" height="22" />
                 )}
                 {id === 'diagonal' && (

@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { animate, createTimeline, stagger, svg, utils } from 'animejs';
-import { EASE, TIME, prefersReducedMotion, watchVisibility } from '../motion';
+import { useMotionOK } from '../motion';
 
 /*
  * Each preset is a set of right-angled traces. `nodes` are points that lie on the trace.
@@ -45,102 +44,27 @@ export const PRESETS = {
   },
 };
 
-// Position of a point along a path as a 0..1 fraction, found by sampling.
-const fractionOf = (path, [x, y]) => {
-  const total = path.getTotalLength();
-  let best = 0;
-  let bestDist = Infinity;
-  for (let l = 0; l <= total; l += 2) {
-    const p = path.getPointAtLength(l);
-    const d = (p.x - x) ** 2 + (p.y - y) ** 2;
-    if (d < bestDist) {
-      bestDist = d;
-      best = l;
-    }
-  }
-  return best / total;
-};
-
 const nodeKey = (id, [x, y]) => `${id}:${x}:${y}`;
 
 export default function CircuitTraces({ preset = 'hero', className = '' }) {
   const ref = useRef(null);
+  const enabled = useMotionOK();
   const { viewBox, traces } = PRESETS[preset];
 
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || prefersReducedMotion()) return undefined;
+    if (!el || !enabled) return undefined;
 
-    const pathEl = (id) => el.querySelector(`[data-trace="${id}"]`);
-    const pulseEl = (id) => el.querySelector(`[data-pulse="${id}"]`);
-    const nodeEl = (id, pt) => el.querySelector(`[data-node="${nodeKey(id, pt)}"]`);
-
-    const drawables = svg.createDrawable(el.querySelectorAll('.circuit-trace'));
-    utils.set(drawables, { draw: '0 0' });
-
-    // Adds a pulse that travels a trace, lighting each node as it passes.
-    const addSignal = (tl, spec, start) => {
-      const path = pathEl(spec.id);
-      const pulse = pulseEl(spec.id);
-      tl.add(pulse, { opacity: [0, 1], duration: 140 }, start)
-        .add(pulse, { ...svg.createMotionPath(path), duration: spec.dur, ease: EASE.signal }, start)
-        .add(pulse, { opacity: [1, 0], duration: 160 }, start + spec.dur - 160);
-      spec.nodes.forEach((pt) => {
-        const node = nodeEl(spec.id, pt);
-        tl.add(node, { scale: [1, 2.6, 1], opacity: [0.4, 1, 0.4], duration: 650, ease: EASE.soft }, start + fractionOf(path, pt) * spec.dur);
-      });
-    };
-
-    const loops = traces
-      .filter((t) => !t.from)
-      .map((root) => {
-        const tl = createTimeline({ autoplay: false, loop: true, loopDelay: root.gap ?? TIME.loopDelay });
-        addSignal(tl, root, root.offset ?? 0);
-        traces
-          .filter((t) => t.from?.trace === root.id)
-          .forEach((branch) => {
-            const join = fractionOf(pathEl(root.id), branch.from.at) * root.dur;
-            addSignal(tl, branch, (root.offset ?? 0) + join);
-          });
-        return tl;
-      });
-
-    let drawn = false;
-    let active = false;
-    const drawIn = animate(drawables, {
-      draw: ['0 0', '0 1'],
-      duration: TIME.draw,
-      delay: stagger(160),
-      ease: EASE.draw,
-      autoplay: false,
-      onComplete: () => {
-        drawn = true;
-        if (active) loops.forEach((tl) => tl.play());
-      },
-    });
-
-    const stopWatching = watchVisibility(
-      el,
-      {
-        start: () => {
-          active = true;
-          if (drawn) loops.forEach((tl) => tl.play());
-          else drawIn.play();
-        },
-        stop: () => {
-          active = false;
-          loops.forEach((tl) => tl.pause());
-        },
-      },
-      0.1,
-    );
-
+    let active = true;
+    let cleanup;
+    import('./circuitMotion').then(({ default: start }) => {
+      if (active) cleanup = start(el, traces);
+    }).catch((error) => console.error('Circuit motion could not be loaded.', error));
     return () => {
-      stopWatching();
-      drawIn.revert();
-      loops.forEach((tl) => tl.revert());
+      active = false;
+      cleanup?.();
     };
-  }, [traces]);
+  }, [traces, enabled]);
 
   return (
     <svg ref={ref} className={`circuit ${className}`} viewBox={viewBox} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">

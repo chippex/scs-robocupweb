@@ -1,5 +1,5 @@
-import { useLayoutEffect } from 'react';
-import { animate, createTimeline, stagger, svg, utils } from 'animejs';
+import { createContext, useContext, useLayoutEffect, useSyncExternalStore } from 'react';
+import { animate, createTimeline, spring, stagger, svg, utils } from 'animejs';
 
 // Shared motion language: one easing vocabulary and a small set of durations.
 export const EASE = {
@@ -13,8 +13,54 @@ export const EASE = {
 
 export const TIME = { fast: 350, draw: 1400, loopDelay: 900 };
 
-export const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+export const MotionReadyContext = createContext(false);
+export const useMotionReady = () => useContext(MotionReadyContext);
+export const MotionPresenceContext = createContext(null);
+export const useMotionPresence = () => useContext(MotionPresenceContext);
+export const PlainPresence = ({ children }) => children;
+const motionKey = 'scs-animations-enabled';
+const listeners = new Set();
+let savedPreference = null;
+try {
+  const saved = window.localStorage.getItem(motionKey);
+  if (saved === 'on' || saved === 'off') savedPreference = saved === 'on';
+} catch (error) {
+  console.warn('Animation preference could not be read from browser storage.', error);
+}
+let siteAnimations = savedPreference ?? !motionMedia.matches;
+const notifyMotion = () => listeners.forEach((listener) => listener());
+motionMedia.addEventListener('change', () => {
+  if (savedPreference === null) siteAnimations = !motionMedia.matches;
+  notifyMotion();
+});
+window.addEventListener('storage', (event) => {
+  if (event.key !== motionKey) return;
+  savedPreference = event.newValue === 'on' ? true : event.newValue === 'off' ? false : null;
+  siteAnimations = savedPreference ?? !motionMedia.matches;
+  notifyMotion();
+});
+const subscribeMotion = (listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+export const motionOK = () => siteAnimations && !motionMedia.matches;
+export const prefersReducedMotion = () => !motionOK();
+export const useMotionOK = () => useSyncExternalStore(subscribeMotion, motionOK, () => false);
+export const useSiteAnimations = () => {
+  const enabled = useSyncExternalStore(subscribeMotion, () => siteAnimations, () => false);
+  const setEnabled = (value) => {
+    siteAnimations = value;
+    savedPreference = value;
+    try {
+      window.localStorage.setItem(motionKey, value ? 'on' : 'off');
+    } catch (error) {
+      console.warn('Animation preference could not be saved in browser storage.', error);
+    }
+    notifyMotion();
+  };
+  return [enabled, setEnabled];
+};
 
 /**
  * Runs `start` while `el` is on screen and the tab is visible, and `stop` otherwise.
@@ -45,13 +91,6 @@ export function watchVisibility(el, { start, stop }, threshold = 0.25) {
   };
 }
 
-const WIPE_FROM = {
-  left: 'inset(0% 100% 0% 0%)',
-  right: 'inset(0% 0% 0% 100%)',
-  up: 'inset(100% 0% 0% 0%)',
-  down: 'inset(0% 0% 100% 0%)',
-};
-
 const drawables = new Map();
 
 const drawIn = (el) => {
@@ -62,7 +101,7 @@ const drawIn = (el) => {
   }
   const labels = el.querySelectorAll('.fade-label');
   if (labels.length) {
-    runs.push(animate(labels, { opacity: [0, 1], translateY: [6, 0], duration: 700, delay: stagger(100, { start: 500 }), ease: EASE.quart }));
+    runs.push(animate(labels, { opacity: [0.6, 1], translateY: [6, 0], duration: 700, delay: stagger(100, { start: 500 }), ease: EASE.quart }));
   }
   return runs;
 };
@@ -78,7 +117,7 @@ export const nodeFlash = (node, delay = 0) => {
 // Each reveal receives its trigger element once and returns the animations it started.
 const reveals = {
   mask: (el) => [
-    animate(el.querySelectorAll('.mask-inner'), { translateY: ['110%', '0%'], duration: 1000, delay: stagger(90), ease: EASE.expo }),
+    animate(el.querySelectorAll('.mask-inner'), { opacity: [0.6, 1], translateY: [8, 0], duration: 1000, delay: stagger(90), ease: EASE.expo }),
   ],
 
   // Section divider: a trace draws across, then lights its junction node.
@@ -89,7 +128,7 @@ const reveals = {
   },
 
   wipe: (el) => {
-    const runs = [animate(el, { clipPath: [WIPE_FROM[el.dataset.from] || WIPE_FROM.left, 'inset(0% 0% 0% 0%)'], duration: 1200, ease: EASE.inOut })];
+    const runs = [animate(el, { opacity: [0.6, 1], duration: 800, ease: EASE.inOut })];
     const inner = el.querySelector('.wipe-inner');
     if (inner) runs.push(animate(inner, { scale: [1.18, 1], duration: 1600, ease: EASE.expo }));
     return runs;
@@ -97,19 +136,6 @@ const reveals = {
 
   draw: drawIn,
 
-  // Development log: a trace runs left to right and each step node lights as it arrives.
-  steps: (el) => {
-    const items = el.querySelectorAll('[data-item]');
-    const total = 1500;
-    const runs = [animate(el.querySelector('.steps-line'), { scaleX: [0, 1], duration: total, ease: EASE.draw })];
-    items.forEach((item, i) => {
-      const at = ((total * i) / Math.max(items.length - 1, 1)) * 0.9;
-      runs.push(animate(item, { opacity: [0, 1], translateY: [14, 0], duration: 700, delay: at, ease: EASE.quart }));
-      const node = item.querySelector('.step-node');
-      if (node) runs.push(...nodeFlash(node, at));
-    });
-    return runs;
-  },
 };
 
 const runHero = (root) => {
@@ -118,24 +144,24 @@ const runHero = (root) => {
   const tl = createTimeline({ defaults: { ease: EASE.expo } });
 
   tl.add('.hero-bg', { opacity: [0, 1], duration: 1000, ease: EASE.draw }, 0)
-    .add('.hero-layout .top-meta', { opacity: [0, 1], duration: 700, ease: EASE.quart }, 100)
-    .add('.hero-layout .headline .mask-inner', { translateY: ['110%', '0%'], duration: 1100, delay: stagger(110) }, 200)
-    .add('.hero-sub', { opacity: [0, 1], translateY: [14, 0], duration: 600, delay: stagger(120), ease: EASE.quart }, 250)
-    .add('.hero-cta > *', { opacity: [0, 1], translateX: [-16, 0], duration: 700, delay: stagger(90) }, 900)
+    .add('.hero-layout .top-meta', { opacity: [0.6, 1], duration: 700, ease: EASE.quart }, 100)
+    .add('.hero-layout .headline .mask-inner', { opacity: [0.6, 1], translateY: [8, 0], duration: 1100, delay: stagger(110) }, 200)
+    .add('.hero-sub', { opacity: [0.6, 1], translateY: [8, 0], duration: 600, delay: stagger(120), ease: EASE.quart }, 250)
+    .add('.hero-cta .btn', { opacity: [0.6, 1], translateX: [-8, 0], duration: 700, delay: stagger(90) }, 900)
     .add(
       visual,
       {
-        clipPath: ['polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%, 0% 100%)', 'polygon(0% 0%, 100% 0%, 100% 90%, 90% 100%, 0% 100%)'],
-        duration: 1300,
+        opacity: [0.6, 1],
+        duration: 800,
         ease: EASE.inOut,
       },
       450,
     )
-    .add('.hero-visual .schem-layer', { opacity: [0, 1], translateY: [18, 0], duration: 1100, delay: stagger(140), ease: EASE.quart }, 750);
+    .add('.hero-visual .schem-layer', { opacity: [0.6, 1], translateY: [8, 0], duration: 1100, delay: stagger(140), ease: EASE.quart }, 750);
 
   if (paths?.length) tl.add(paths, { draw: ['0 0', '0 1'], duration: TIME.draw, delay: stagger(60), ease: EASE.draw }, 900);
 
-  tl.add('.hero-visual .callout', { opacity: [0, 1], translateX: [-10, 0], duration: 600, delay: stagger(130), ease: EASE.quart }, 1500).add(
+  tl.add('.hero-visual .callout', { opacity: [0.6, 1], translateX: [-8, 0], duration: 600, delay: stagger(130), ease: EASE.quart }, 1500).add(
     '.hero-visual .sensor-dot',
     { opacity: [0, 1], scale: [0.4, 1], duration: 500, delay: stagger(90), ease: EASE.expo },
     1500,
@@ -145,18 +171,24 @@ const runHero = (root) => {
 };
 
 export function useSiteMotion(rootRef, page) {
+  const enabled = useMotionOK();
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('animations-off', !enabled);
+    return () => document.documentElement.classList.remove('animations-off');
+  }, [enabled]);
   // Shell: header intro and scroll progress. Runs once for the lifetime of the app.
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root || prefersReducedMotion()) return undefined;
+    if (!root || !enabled) return undefined;
 
     const html = document.documentElement;
     const cleanups = [];
+    let active = true;
     try {
       html.classList.add('motion-on');
 
       const intro = animate('.site-header .brand-lockup, .site-header .nav-item', {
-        opacity: [0, 1],
+        opacity: [0.6, 1],
         translateY: [-8, 0],
         duration: 600,
         delay: stagger(40, { start: 300 }),
@@ -164,13 +196,41 @@ export function useSiteMotion(rootRef, page) {
       });
       cleanups.push(() => intro.revert());
 
+      import('./splitBrand').then(({ splitBrand }) => {
+        if (!active) return;
+        const brand = root.querySelector('.brand-lockup');
+        if (!brand) return;
+        const splitters = splitBrand(brand);
+        let hop;
+        const startHop = () => {
+          hop?.revert();
+          hop = animate(splitters.flatMap((splitter) => splitter.chars), {
+            translateY: [0, -4, 0], duration: 400, delay: stagger(20), ease: EASE.soft,
+          });
+        };
+        brand.addEventListener('pointerenter', startHop);
+        brand.addEventListener('focus', startHop);
+        cleanups.push(() => {
+          brand.removeEventListener('pointerenter', startHop);
+          brand.removeEventListener('focus', startHop);
+          hop?.revert();
+          splitters.forEach((splitter) => splitter.revert());
+        });
+      }).catch((error) => console.error('Brand animation could not start.', error));
+
       const progress = root.querySelector('.scroll-progress');
+      const bob = root.querySelector('.scroll-progress-bob');
       let ticking = false;
       const update = () => {
         ticking = false;
         try {
           const max = html.scrollHeight - window.innerHeight;
-          if (progress) utils.set(progress, { scaleX: max > 0 ? window.scrollY / max : 0 });
+          const ratio = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
+          if (progress) utils.set(progress, { scaleX: ratio });
+          if (bob) {
+            const width = bob.getBoundingClientRect().width || 14;
+            bob.style.transform = `translateX(${ratio * Math.max(0, window.innerWidth - width)}px)`;
+          }
         } catch (error) {
           html.classList.remove('motion-on');
           console.error('Scroll progress motion could not update.', error);
@@ -182,25 +242,31 @@ export function useSiteMotion(rootRef, page) {
         requestAnimationFrame(update);
       };
       window.addEventListener('scroll', onScroll, { passive: true });
-      cleanups.push(() => window.removeEventListener('scroll', onScroll));
+      window.addEventListener('resize', onScroll);
+      cleanups.push(() => {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+      });
       update();
 
       return () => {
+        active = false;
         cleanups.reverse().forEach((cleanup) => cleanup());
         html.classList.remove('motion-on');
       };
     } catch (error) {
+      active = false;
       html.classList.remove('motion-on');
       cleanups.reverse().forEach((cleanup) => cleanup());
       console.error('Site shell motion could not start.', error);
       return undefined;
     }
-  }, [rootRef]);
+  }, [rootRef, enabled]);
 
   // Per page: nav indicator, reveals, hero timeline and button affordances.
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root || prefersReducedMotion()) return undefined;
+    if (!root || !enabled) return undefined;
 
     const html = document.documentElement;
     const running = [];
@@ -208,6 +274,8 @@ export function useSiteMotion(rootRef, page) {
     let revealObserver;
     let onResize;
     let onScroll;
+    let indicatorFrame = 0;
+    let indicatorRun;
     let active = true;
     const track = (items) => running.push(...items.filter(Boolean));
     const cleanup = () => {
@@ -215,8 +283,11 @@ export function useSiteMotion(rootRef, page) {
       revealObserver?.disconnect();
       if (onResize) window.removeEventListener('resize', onResize);
       if (onScroll) window.removeEventListener('scroll', onScroll);
+      if (indicatorFrame) cancelAnimationFrame(indicatorFrame);
+      indicatorRun?.pause();
       arrowCleanups.forEach((fn) => fn());
       running.forEach((animation) => animation.revert?.());
+      drawables.forEach((paths) => utils.set(paths, { draw: '0 1' }));
       drawables.clear();
     };
 
@@ -227,7 +298,9 @@ export function useSiteMotion(rootRef, page) {
         drawables.set(el, paths);
       });
 
-      if (root.querySelector('.hero-layout')) track([runHero(root)]);
+      if (root.querySelector('.hero-layout')) {
+        track([runHero(root)]);
+      }
 
       const observed = new Map();
       revealObserver = new IntersectionObserver(
@@ -249,29 +322,72 @@ export function useSiteMotion(rootRef, page) {
       );
       // A fully clipped element reports no visible area, so wipes are watched through their parent.
       root.querySelectorAll('[data-reveal]').forEach((el) => {
+        if (el.dataset.reveal === 'steps') return;
         const target = el.dataset.reveal === 'wipe' ? el.parentElement : el;
         observed.set(target, el);
         revealObserver.observe(target);
       });
+
+      const steps = root.querySelector('[data-reveal="steps"]');
+      if (steps) {
+        const items = [...steps.querySelectorAll('[data-item]')];
+        const line = animate(steps.querySelector('.steps-line'), {
+          scaleX: [0, 1], duration: 1000, ease: 'linear', autoplay: false,
+        });
+        let frame = 0;
+        const updateSteps = () => {
+          frame = 0;
+          if (document.hidden) return;
+          const rect = steps.getBoundingClientRect();
+          const progress = utils.clamp((window.innerHeight - rect.top) / (window.innerHeight + rect.height), 0, 1);
+          line.seek(progress * 1000);
+          items.forEach((item, index) => item.classList.toggle('is-passed', progress >= (index + 1) / items.length));
+        };
+        const schedule = () => {
+          if (!frame) frame = requestAnimationFrame(updateSteps);
+        };
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        document.addEventListener('visibilitychange', schedule);
+        schedule();
+        arrowCleanups.push(() => {
+          window.removeEventListener('scroll', schedule);
+          window.removeEventListener('resize', schedule);
+          document.removeEventListener('visibilitychange', schedule);
+          if (frame) cancelAnimationFrame(frame);
+          line.revert();
+          items.forEach((item) => item.classList.remove('is-passed'));
+        });
+      }
 
       // The indicator lives in the shell, so its animation is deliberately not reverted with the page.
       const indicator = root.querySelector('.nav-indicator');
       const link = root.querySelector('.main-nav .nav-item[aria-current]');
       const place = (instant) => {
         if (!link || !indicator) return;
-        const target = { translateX: link.offsetLeft, translateY: link.offsetTop + link.offsetHeight + 4, width: link.offsetWidth, opacity: 1 };
+        const target = { translateX: link.offsetLeft, translateY: link.offsetTop + link.offsetHeight + 4, scaleX: link.offsetWidth, opacity: 1 };
+        indicatorRun?.pause();
         if (instant) utils.set(indicator, target);
-        else animate(indicator, { ...target, duration: 650, ease: EASE.expo });
+        else indicatorRun = animate(indicator, { ...target, ease: spring({ stiffness: 150, damping: 20 }) });
       };
-      place(false);
-      onResize = () => place(true);
+      const scheduleIndicator = (instant) => {
+        if (indicatorFrame) cancelAnimationFrame(indicatorFrame);
+        indicatorFrame = requestAnimationFrame(() => {
+          indicatorFrame = 0;
+          place(instant);
+        });
+      };
+      scheduleIndicator(false);
+      onResize = () => scheduleIndicator(true);
       window.addEventListener('resize', onResize);
-      document.fonts.ready.then(() => {
-        if (active) place(true);
-      }).catch((error) => {
-        if (active) html.classList.remove('motion-on');
-        console.error('The navigation indicator could not be repositioned after fonts loaded.', error);
-      });
+      if (document.fonts.status !== 'loaded') {
+        document.fonts.ready.then(() => {
+          if (active) scheduleIndicator(true);
+        }).catch((error) => {
+          if (active) html.classList.remove('motion-on');
+          console.error('The navigation indicator could not be repositioned after fonts loaded.', error);
+        });
+      }
 
       const parallax = Array.from(root.querySelectorAll('[data-parallax]'));
       let ticking = false;
@@ -302,8 +418,15 @@ export function useSiteMotion(rootRef, page) {
       root.querySelectorAll('.btn').forEach((btn) => {
         const arrow = btn.querySelector('.btn-arrow');
         if (!arrow) return;
-        const nudge = () => animate(arrow, { translateX: 6, duration: TIME.fast, ease: EASE.expo });
-        const settle = () => animate(arrow, { translateX: 0, duration: 450, ease: EASE.soft });
+        let run;
+        const nudge = () => {
+          run?.pause();
+          run = animate(arrow, { translateX: 6, duration: TIME.fast, ease: EASE.expo });
+        };
+        const settle = () => {
+          run?.pause();
+          run = animate(arrow, { translateX: 0, duration: 450, ease: EASE.soft });
+        };
         btn.addEventListener('pointerenter', nudge);
         btn.addEventListener('pointerleave', settle);
         btn.addEventListener('focus', nudge);
@@ -313,6 +436,8 @@ export function useSiteMotion(rootRef, page) {
           btn.removeEventListener('pointerleave', settle);
           btn.removeEventListener('focus', nudge);
           btn.removeEventListener('blur', settle);
+          run?.revert();
+          arrow.style.transform = '';
         });
       });
 
@@ -323,5 +448,5 @@ export function useSiteMotion(rootRef, page) {
       console.error('Page motion could not start.', error);
       return undefined;
     }
-  }, [rootRef, page]);
+  }, [rootRef, page, enabled]);
 }

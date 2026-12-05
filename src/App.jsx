@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { useSiteMotion } from './motion';
+import { m } from 'motion/react';
+import { useMotionOK, useMotionReady, useSiteAnimations, useSiteMotion } from './motion';
 import {
   eventFacts,
   galleryItems,
@@ -8,6 +9,7 @@ import {
   logEntries,
   navItems,
   overviewFacts,
+  robotBlueprint,
   robotFocus,
   specRows,
   teamMembers,
@@ -26,6 +28,12 @@ import GreenSignals from './components/GreenSignals';
 import GreenChooser from './components/GreenChooser';
 import Intro from './components/Intro';
 import FaqAccordion from './components/FaqAccordion';
+import BobIcon from './components/BobIcon';
+import EasterEgg from './components/EasterEgg';
+import FunFact from './components/FunFact';
+import JustForFun from './components/JustForFun';
+import { renderGlossary } from './glossary';
+import MagneticButton from './components/MagneticButton';
 import './App.css';
 
 const PAGES = navItems.map(({ id }) => id);
@@ -37,7 +45,8 @@ const readPage = () => {
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#/progress`);
     return 'progress';
   }
-  return PAGES.includes(id) ? id : 'home';
+  if (!id || id === 'home') return 'home';
+  return PAGES.includes(id) ? id : 'wrong';
 };
 const href = (id) => (id === 'home' ? '#/' : `#/${id}`);
 
@@ -60,12 +69,23 @@ function PageHead({ tag, lines, lede, animated = true }) {
   );
 }
 
+function PageStrip({ label, decorative = false }) {
+  return (
+    <div className="top-meta" aria-hidden={decorative || undefined}>
+      <span className="meta-text">RoboCupJunior Rescue Line</span>
+      <span className="meta-text meta-right">{label}</span>
+    </div>
+  );
+}
+
 function PageLink({ to, children }) {
   return (
-    <a className="btn" href={href(to)}>
-      <span>{children}</span>
-      <ArrowUpRight className="btn-arrow" size={16} aria-hidden="true" />
-    </a>
+    <MagneticButton>
+      <a className="btn" href={href(to)}>
+        <span>{children}</span>
+        <ArrowUpRight className="btn-arrow" size={16} aria-hidden="true" />
+      </a>
+    </MagneticButton>
   );
 }
 
@@ -74,14 +94,10 @@ function Home() {
     <>
       <section className="hero-layout" aria-labelledby="hero-title">
         <div className="hero-bg" aria-hidden="true">
-          <div data-parallax="0.06" className="hero-bg-grid" />
           <CircuitTraces preset="hero" className="hero-circuit" />
         </div>
 
-        <div className="top-meta">
-          <span className="meta-text">RoboCupJunior Rescue Line</span>
-          <span className="meta-text meta-right">LEGO SPIKE Prime robot project</span>
-        </div>
+        <PageStrip label="LEGO SPIKE Prime robot project" />
 
         <div className="hero-content">
           <div className="hero-copy">
@@ -94,15 +110,17 @@ function Home() {
               We are building Bob, a LEGO SPIKE Prime robot designed to follow a black line using colour sensors, for RoboCupJunior Rescue Line.
             </p>
             <div className="hero-cta">
-              <a href={href('robot')} className="btn btn-solid">
-                <span>Meet Bob</span>
-                <ArrowUpRight className="btn-arrow" size={16} aria-hidden="true" />
-              </a>
+              <MagneticButton>
+                <a href={href('robot')} className="btn btn-solid">
+                  <span>Meet Bob</span>
+                  <ArrowUpRight className="btn-arrow" size={16} aria-hidden="true" />
+                </a>
+              </MagneticButton>
               <PageLink to="progress">See our progress</PageLink>
             </div>
           </div>
 
-          <figure className="hero-visual">
+          <figure className="hero-visual card">
             <RobotSchematic />
             <figcaption className="fig-caption mono">A concept drawing of Bob, not a measured build plan.</figcaption>
           </figure>
@@ -136,7 +154,7 @@ function Home() {
           </dl>
           <PageLink to="robot">Explore the robot</PageLink>
         </div>
-        <div className="panel home-study">
+        <div className="panel card home-study">
           <CircuitTraces preset="panel" className="panel-circuit" />
           <figure className="home-photo">
             <img
@@ -166,12 +184,19 @@ function Home() {
 }
 
 function Robot() {
+  // TODO(team): transcribe key dimensions
+  const seenTerms = new Set();
+  const robotItems = robotFocus.map((item) => ({
+    ...item,
+    text: renderGlossary(item.text, seenTerms),
+    points: item.points.map((point) => renderGlossary(point, seenTerms)),
+  }));
   return (
     <section className="page-section">
       <PageHead tag="Robot / LEGO SPIKE Prime" lines={['How Bob follows', 'the line.']} />
       <div className="split split-even">
-        <RobotExplorer items={robotFocus} />
-        <div className="panel panel-spec">
+        <RobotExplorer items={robotItems} />
+        <div className="panel card panel-spec">
           <CircuitTraces preset="panel" className="panel-circuit" />
           <h2 className="ledger-title mono">Quick facts</h2>
           <dl className="spec-list spec-list-full">
@@ -190,11 +215,17 @@ function Robot() {
         </div>
       </div>
 
+      <section className="blueprint-section" aria-labelledby="robot-blueprint-title">
+        <h2 className="sub-title mono" id="robot-blueprint-title">Blueprint</h2>
+        <p>Front, side and top drawings of Bob, with a parts list and sensor-detail diagrams.</p>
+        <Gallery items={[robotBlueprint]} />
+      </section>
+
       <div className="split gs-split">
         <div>
           <h2 className="sub-title mono">How Bob reads green</h2>
           <p className="lede">
-            Green markers appear at the sides of the line, never in place of it. At a + intersection, one green marker only on the left means Bob goes straight, and one only on the right means it turns right. Green on the bottom-left and top-right diagonal means Bob turns left, while green on both sides means it makes a U-turn. With no green marker, Bob goes straight.
+            Green markers appear at the sides of the line, never in place of it. At an intersection, green only on the left or no green means Bob goes straight, green only on the right means it turns right, and green on the bottom-left and top-right diagonal means it turns left. Other marker patterns are to be added.
           </p>
         </div>
         <GreenSignals />
@@ -301,11 +332,15 @@ function About() {
         <div>
           <h2 className="ledger-title mono">Team</h2>
           <div className="ledger ledger-tight">
-            {teamMembers.map(({ name, role, confirmed }) => (
+            {teamMembers.map(({ name, role, title, description, confirmed }) => (
               <div key={name} className="ledger-row" data-item>
-                <strong>{name}</strong>
+                <strong>
+                  {name}
+                  {title && <span className="mono team-title">{title}</span>}
+                </strong>
                 <span>{role}</span>
                 <span className={`status status-${confirmed ? 'confirmed' : 'needed'} mono`}>{confirmed ? 'Listed' : 'Role not listed'}</span>
+                {description && <p className="team-description">{description}</p>}
               </div>
             ))}
           </div>
@@ -317,26 +352,113 @@ function About() {
 }
 
 function Faq() {
-  return <section className="page-section"><PageHead tag="FAQ" lines={['Questions', 'about Bob.']} animated={false} /><FaqAccordion /></section>;
+  return (
+    <section className="page-section">
+      <PageHead tag="FAQ" lines={['Questions', 'about Bob.']} animated={false} />
+      <FaqAccordion />
+      <JustForFun />
+    </section>
+  );
 }
 
-const VIEWS = { home: Home, robot: Robot, progress: Progress, faq: Faq, about: About };
+function WrongTurn() {
+  return (
+    <section className="page-section">
+      <PageHead tag="Wrong turn" lines={['Bob took a', 'wrong turn.']} animated={false} />
+      <div className="wrong-turn-content">
+        <p>Bob took a wrong turn. This page doesn&apos;t exist.</p>
+        <svg className="wrong-turn-scene" viewBox="0 0 320 180" role="img" aria-label="Still illustration of Bob beside a gap in the black line.">
+          <rect width="320" height="180" fill="var(--paper)" />
+          <path d="M92 0V57M92 112V180" fill="none" stroke="var(--ink)" strokeWidth="8" />
+          <g transform="translate(184 104)">
+            <rect x="-15" y="-25" width="30" height="50" rx="4" fill="var(--navy)" />
+            <rect x="-20" y="-16" width="5" height="12" fill="var(--ivory)" />
+            <rect x="15" y="-16" width="5" height="12" fill="var(--ivory)" />
+            <rect x="-20" y="6" width="5" height="12" fill="var(--ivory)" />
+            <rect x="15" y="6" width="5" height="12" fill="var(--ivory)" />
+            <circle cx="-5" cy="19" r="2" fill="var(--ivory)" />
+            <circle cx="5" cy="19" r="2" fill="var(--ivory)" />
+          </g>
+        </svg>
+        <a className="btn" href={href('home')}><span>Back to the line</span><ArrowUpRight size={16} aria-hidden="true" /></a>
+      </div>
+    </section>
+  );
+}
+
+const VIEWS = { home: Home, robot: Robot, progress: Progress, faq: Faq, about: About, wrong: WrongTurn };
 
 function App() {
   const rootRef = useRef(null);
   const mainRef = useRef(null);
+  const logoClicks = useRef([]);
+  const konamiIndex = useRef(0);
+  const eggId = useRef(0);
   const [page, setPage] = useState(readPage);
+  const [hasNavigated, setHasNavigated] = useState(false);
+  const [hash, setHash] = useState(() => window.location.hash);
+  const [easterEgg, setEasterEgg] = useState(null);
+  const [animations, setAnimations] = useSiteAnimations();
+  const motionEnabled = useMotionOK();
+  const motionReady = useMotionReady();
   const previousPage = useRef(page);
   useSiteMotion(rootRef, page);
 
+  const triggerEasterEgg = useCallback(() => {
+    eggId.current += 1;
+    setEasterEgg({ id: eggId.current });
+  }, []);
+
+  const finishEasterEgg = useCallback(() => setEasterEgg(null), []);
+
+  const onLogoClick = () => {
+    const now = Date.now();
+    const recent = logoClicks.current.filter((time) => now - time <= 3000);
+    recent.push(now);
+    if (recent.length >= 5) {
+      logoClicks.current = [];
+      triggerEasterEgg();
+    } else {
+      logoClicks.current = recent;
+    }
+  };
+
   useEffect(() => {
-    const onHash = () => setPage(readPage());
+    const onHash = () => {
+      setHasNavigated(true);
+      setHash(window.location.hash);
+      setPage(readPage());
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
   useEffect(() => {
-    document.title = page === 'home' ? 'Bob the Build · RoboCupJunior Rescue Line' : `${TITLES[page]} · RoboCupJunior Rescue Line`;
+    const sequence = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    const onKeyDown = (event) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+      const key = event.key.startsWith('Arrow') ? event.key : event.key.toLowerCase();
+      if (key === sequence[konamiIndex.current]) {
+        konamiIndex.current += 1;
+        if (konamiIndex.current === sequence.length) {
+          konamiIndex.current = 0;
+          triggerEasterEgg();
+        }
+      } else {
+        konamiIndex.current = key === sequence[0] ? 1 : 0;
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [triggerEasterEgg]);
+
+  useEffect(() => {
+    document.title = page === 'wrong'
+      ? 'Wrong turn · RoboCupJunior Rescue Line'
+      : page === 'home'
+        ? 'Bob the Build · RoboCupJunior Rescue Line'
+        : `${TITLES[page]} · RoboCupJunior Rescue Line`;
     if (previousPage.current === page) return;
     previousPage.current = page;
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -344,10 +466,9 @@ function App() {
   }, [page]);
 
   useEffect(() => {
-    if (page === 'progress' && window.location.hash.endsWith('?video')) {
-      document.getElementById('track-testing-video')?.scrollIntoView();
-    }
-  }, [page]);
+    if (page === 'progress' && hash.endsWith('?video')) document.getElementById('track-testing-video')?.scrollIntoView();
+    if (page === 'faq' && hash.endsWith('?play')) document.getElementById('just-for-fun')?.scrollIntoView();
+  }, [page, hash]);
 
   const View = VIEWS[page];
 
@@ -365,9 +486,10 @@ function App() {
         Skip to content
       </a>
       <div className="scroll-progress" aria-hidden="true" />
+      <BobIcon className="scroll-progress-bob" />
 
       <header className="site-header">
-        <a href={href('home')} className="brand-lockup" aria-label="Spare Change Studios home">
+        <a href={href('home')} className="brand-lockup" aria-label="Spare Change Studios home" onClick={onLogoClick}>
           <span className="brand-stack" aria-hidden="true">
             <span>SPARE </span>
             <span>CHANGE </span>
@@ -386,7 +508,14 @@ function App() {
       </header>
 
       <main id="main" className="main-content" ref={mainRef} tabIndex={-1} key={page}>
+        <m.div
+          initial={!hasNavigated || !motionEnabled || !motionReady ? false : { opacity: 0.6, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: motionEnabled ? 0.35 : 0, ease: 'easeOut' }}
+        >
+        {page !== 'home' && <PageStrip label={page === 'wrong' ? 'Wrong turn' : TITLES[page]} decorative />}
         <View />
+        </m.div>
       </main>
 
       <footer className="site-footer">
@@ -397,9 +526,15 @@ function App() {
             {navItems.filter(({ id }) => id !== page).map(({ id, label }) => (
               <a key={id} className="mono" href={href(id)}>{label}</a>
             ))}
+            {page !== 'faq' && <a className="mono" href="#/faq?play">Play</a>}
+            <button type="button" className="footer-motion mono" aria-pressed={animations} onClick={() => setAnimations(!animations)}>
+              Animations: {animations ? 'On' : 'Off'}
+            </button>
           </nav>
         </div>
+        <FunFact compact />
       </footer>
+      {easterEgg && <EasterEgg key={easterEgg.id} {...easterEgg} onFinish={finishEasterEgg} />}
     </div>
   );
 }
