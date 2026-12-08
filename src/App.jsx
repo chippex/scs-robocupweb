@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { m } from 'motion/react';
-import { useMotionOK, useMotionReady, useSiteAnimations, useSiteMotion } from './motion';
+import { motionOK, useMotionOK, useMotionReady, useSiteAnimations, useSiteMotion } from './motion';
 import {
   eventFacts,
   galleryItems,
@@ -398,11 +398,13 @@ function App() {
   const [hasNavigated, setHasNavigated] = useState(false);
   const [hash, setHash] = useState(() => window.location.hash);
   const [easterEgg, setEasterEgg] = useState(null);
+  const [scrolled, setScrolled] = useState(() => window.scrollY > 0);
   const [animations, setAnimations] = useSiteAnimations();
   const motionEnabled = useMotionOK();
   const motionReady = useMotionReady();
+  const [introComplete, setIntroComplete] = useState(() => !motionOK());
   const previousPage = useRef(page);
-  useSiteMotion(rootRef, page);
+  useSiteMotion(rootRef, page, introComplete);
 
   const triggerEasterEgg = useCallback(() => {
     eggId.current += 1;
@@ -410,6 +412,7 @@ function App() {
   }, []);
 
   const finishEasterEgg = useCallback(() => setEasterEgg(null), []);
+  const finishIntro = useCallback(() => setIntroComplete(true), []);
 
   const onLogoClick = () => {
     const now = Date.now();
@@ -422,6 +425,19 @@ function App() {
       logoClicks.current = recent;
     }
   };
+
+  useEffect(() => {
+    let lastScrolled;
+    const onScroll = () => {
+      const nextScrolled = window.scrollY > 0;
+      if (nextScrolled === lastScrolled) return;
+      lastScrolled = nextScrolled;
+      setScrolled(nextScrolled);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const onHash = () => {
@@ -474,7 +490,7 @@ function App() {
 
   return (
     <div className="page-shell" ref={rootRef}>
-      <Intro />
+      <Intro onFinish={finishIntro} />
       <a
         className="skip-link"
         href="#main"
@@ -488,7 +504,7 @@ function App() {
       <div className="scroll-progress" aria-hidden="true" />
       <BobIcon className="scroll-progress-bob" />
 
-      <header className="site-header">
+      <header className="site-header" data-scrolled={scrolled || undefined}>
         <a href={href('home')} className="brand-lockup" aria-label="Spare Change Studios home" onClick={onLogoClick}>
           <span className="brand-stack" aria-hidden="true">
             <span>SPARE </span>
@@ -528,7 +544,7 @@ function App() {
             ))}
             {page !== 'faq' && <a className="mono" href="#/faq?play">Play</a>}
             <button type="button" className="footer-motion mono" aria-pressed={animations} onClick={() => setAnimations(!animations)}>
-              Animations: {animations ? 'On' : 'Off'}
+              Animations: {animations ? 'On' : 'Off'}{animations && !motionEnabled ? ' (reduced motion)' : ''}
             </button>
           </nav>
         </div>

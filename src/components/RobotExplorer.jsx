@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { m } from 'motion/react';
-import { PlainPresence, useMotionOK, useMotionPresence, useMotionReady } from '../motion';
+import { AnimatePresence, m } from 'motion/react';
+import { useMotionOK, useMotionReady } from '../motion';
 import CheckpointDemo from './CheckpointDemo';
 import CourseExplorer from './CourseExplorer';
 import CountUp from './CountUp';
@@ -10,9 +10,6 @@ export default function RobotExplorer({ items }) {
   const tabRefs = useRef([]);
   const enabled = useMotionOK();
   const ready = useMotionReady();
-  const animatedPresence = useMotionPresence();
-  const [usePresence, setUsePresence] = useState(false);
-  const Presence = usePresence && animatedPresence ? animatedPresence : PlainPresence;
 
   const onKeyDown = (event) => {
     const last = items.length - 1;
@@ -23,7 +20,6 @@ export default function RobotExplorer({ items }) {
     if (event.key === 'End') next = last;
     if (next === null) return;
     event.preventDefault();
-    if (animatedPresence) setUsePresence(true);
     setIndex(next);
     tabRefs.current[next]?.focus();
   };
@@ -45,7 +41,7 @@ export default function RobotExplorer({ items }) {
             aria-selected={i === index}
             aria-controls={`panel-${item.id}`}
             tabIndex={i === index ? 0 : -1}
-            onClick={() => { if (animatedPresence) setUsePresence(true); setIndex(i); }}
+            onClick={() => setIndex(i)}
           >
             <span className="tab-num">{String(i + 1).padStart(2, '0')}</span>
             <span className="tab-title">{item.title}</span>
@@ -54,7 +50,7 @@ export default function RobotExplorer({ items }) {
       </div>
 
       <div className="tab-panel" role="tabpanel" id={`panel-${active.id}`} aria-labelledby={`tab-${active.id}`}>
-        <Presence mode="wait" initial={false}>
+        <AnimatePresence mode="wait" initial={false}>
         <m.div key={active.id}
           initial={enabled && ready ? { opacity: 0.6, y: 8 } : false}
           animate={{ opacity: 1, y: 0 }}
@@ -84,7 +80,7 @@ export default function RobotExplorer({ items }) {
           </>
         )}
         </m.div>
-        </Presence>
+        </AnimatePresence>
       </div>
     </div>
   );

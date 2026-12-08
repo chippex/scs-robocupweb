@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { m } from 'motion/react';
-import { PlainPresence, useMotionOK, useMotionPresence, useMotionReady } from '../motion';
+import { AnimatePresence, m } from 'motion/react';
+import { useMotionOK, useMotionReady } from '../motion';
 import { faqItems } from '../content';
 import { renderGlossary } from '../glossary';
 
@@ -9,11 +9,8 @@ export default function FaqAccordion() {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(() => faqItems.map((_, i) => i));
   const [bulk, setBulk] = useState(false);
-  const [usePresence, setUsePresence] = useState(false);
   const enabled = useMotionOK();
   const ready = useMotionReady();
-  const animatedPresence = useMotionPresence();
-  const Presence = usePresence && animatedPresence ? animatedPresence : PlainPresence;
   const matching = faqItems.map((item, index) => ({ ...item, index }))
     .filter((item) => `${item.question} ${item.answer}`.toLowerCase().includes(query.trim().toLowerCase()));
   const seenTerms = new Set();
@@ -23,7 +20,6 @@ export default function FaqAccordion() {
   }));
   const toggle = (index) => {
     setBulk(false);
-    if (animatedPresence) setUsePresence(true);
     setOpen((prev) => prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]);
   };
   return (
@@ -31,8 +27,8 @@ export default function FaqAccordion() {
       <label htmlFor="faq-filter">Filter questions</label>
       <input id="faq-filter" type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
       <div className="choice-list">
-        <button type="button" className="btn" onClick={() => { if (animatedPresence) setUsePresence(true); setBulk(true); setOpen(faqItems.map((_, i) => i)); }}>Expand all</button>
-        <button type="button" className="btn" onClick={() => { if (animatedPresence) setUsePresence(true); setBulk(true); setOpen([]); }}>Collapse all</button>
+        <button type="button" className="btn" onClick={() => { setBulk(true); setOpen(faqItems.map((_, i) => i)); }}>Expand all</button>
+        <button type="button" className="btn" onClick={() => { setBulk(true); setOpen([]); }}>Collapse all</button>
       </div>
       <p aria-live="polite">{visible.length === 0 ? 'No questions match' : ''}</p>
       <div className="faq-list">
@@ -47,7 +43,7 @@ export default function FaqAccordion() {
               </button>
             </h2>
             <div id={`faq-answer-${index}`} inert={!open.includes(index) || undefined} aria-hidden={!open.includes(index)}>
-              <Presence initial={false}>
+              <AnimatePresence initial={false}>
                 {open.includes(index) && (
                   <m.div key="answer" className="faq-answer"
                     initial={enabled && ready ? { height: 0, opacity: 0.6 } : false}
@@ -58,7 +54,7 @@ export default function FaqAccordion() {
                     {link && <a href={link === 'video' ? '#/progress?video' : '#/about'}>{linkText}</a>}
                   </m.div>
                 )}
-              </Presence>
+              </AnimatePresence>
             </div>
           </section>
         ))}

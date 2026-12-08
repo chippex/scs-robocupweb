@@ -8,7 +8,7 @@ const rows = [
   { word: 'BUILD', xs: [160, 280, 400, 520, 640], y: 365 },
 ];
 
-export default function Intro() {
+export default function Intro({ onFinish }) {
   const [visible, setVisible] = useState(() => !prefersReducedMotion());
   const enabled = useMotionOK();
   const rootRef = useRef(null);
@@ -16,6 +16,7 @@ export default function Intro() {
   useLayoutEffect(() => {
     if (!enabled) {
       setVisible(false);
+      onFinish();
       return undefined;
     }
     if (!visible) return undefined;
@@ -31,6 +32,7 @@ export default function Intro() {
       if (finished) return;
       finished = true;
       setVisible(false);
+      onFinish();
     };
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onMotionChange = () => {
@@ -82,7 +84,7 @@ export default function Intro() {
       timeline?.revert();
       html.style.overflow = previousOverflow;
     };
-  }, [visible, enabled]);
+  }, [visible, enabled, onFinish]);
 
   if (!visible) return null;
 

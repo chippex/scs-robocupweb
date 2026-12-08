@@ -25,3 +25,11 @@ If you are developing a production application, we recommend using TypeScript wi
 - Page titles share one scale, section labels use the mono uppercase style, and card titles use one heading style.
 - Space sections by 64px and card groups by 24px, using 8, 16, 24, 40 and 64px for the general spacing rhythm. Keep paragraphs to approximately 36rem.
 - Do not add shadows or gradients.
+
+## Dark theme
+
+The floating sun and moon buttons switch between Original and Dark without navigating or resetting page state. The header is visible at the top of the page and hides while scrolled. The rules above describe the Original theme; Dark uses navy glass surfaces, restrained cyan, blue, teal, violet and amber accents, and scoped treatments in `src/theme/variant.css`. Its emerald aurora and starfield pause in hidden tabs and follow the site's animation setting. Selected panels respond to fine-pointer movement; reduced-motion and transparency preferences disable motion or use solid surfaces.
+
+Dark is enabled by default. To build Original without the switcher or theme assets, set `VITE_VARIANT1_ENABLED=false` when running the build (for example, in PowerShell: `$env:VITE_VARIANT1_ENABLED='false'; npm.cmd run build`). The separate development glass lab remains available at `#/lab`.
+
+The footer animation setting is saved in the browser. The site also respects the device's reduced-motion preference, even when the footer setting is On.

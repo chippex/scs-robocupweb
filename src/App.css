@@ -92,6 +92,11 @@ html {
   border-bottom: 1px solid var(--navy);
 }
 
+.site-header[data-scrolled] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .brand-lockup {
   display: inline-block;
   width: 150px;

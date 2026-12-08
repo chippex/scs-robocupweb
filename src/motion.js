@@ -16,9 +16,6 @@ export const TIME = { fast: 350, draw: 1400, loopDelay: 900 };
 const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
 export const MotionReadyContext = createContext(false);
 export const useMotionReady = () => useContext(MotionReadyContext);
-export const MotionPresenceContext = createContext(null);
-export const useMotionPresence = () => useContext(MotionPresenceContext);
-export const PlainPresence = ({ children }) => children;
 const motionKey = 'scs-animations-enabled';
 const listeners = new Set();
 let savedPreference = null;
@@ -170,7 +167,7 @@ const runHero = (root) => {
   return tl;
 };
 
-export function useSiteMotion(rootRef, page) {
+export function useSiteMotion(rootRef, page, introComplete) {
   const enabled = useMotionOK();
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('animations-off', !enabled);
@@ -179,7 +176,7 @@ export function useSiteMotion(rootRef, page) {
   // Shell: header intro and scroll progress. Runs once for the lifetime of the app.
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root || !enabled) return undefined;
+    if (!root || !enabled || !introComplete) return undefined;
 
     const html = document.documentElement;
     const cleanups = [];
@@ -220,9 +217,9 @@ export function useSiteMotion(rootRef, page) {
 
       const progress = root.querySelector('.scroll-progress');
       const bob = root.querySelector('.scroll-progress-bob');
-      let ticking = false;
+      let scrollFrame = 0;
       const update = () => {
-        ticking = false;
+        scrollFrame = 0;
         try {
           const max = html.scrollHeight - window.innerHeight;
           const ratio = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
@@ -237,15 +234,14 @@ export function useSiteMotion(rootRef, page) {
         }
       };
       const onScroll = () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(update);
+        if (!scrollFrame) scrollFrame = requestAnimationFrame(update);
       };
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', onScroll);
       cleanups.push(() => {
         window.removeEventListener('scroll', onScroll);
         window.removeEventListener('resize', onScroll);
+        if (scrollFrame) cancelAnimationFrame(scrollFrame);
       });
       update();
 
@@ -261,12 +257,12 @@ export function useSiteMotion(rootRef, page) {
       console.error('Site shell motion could not start.', error);
       return undefined;
     }
-  }, [rootRef, enabled]);
+  }, [rootRef, enabled, introComplete]);
 
   // Per page: nav indicator, reveals, hero timeline and button affordances.
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root || !enabled) return undefined;
+    if (!root || !enabled || !introComplete) return undefined;
 
     const html = document.documentElement;
     const running = [];
@@ -275,6 +271,7 @@ export function useSiteMotion(rootRef, page) {
     let onResize;
     let onScroll;
     let indicatorFrame = 0;
+    let parallaxFrame = 0;
     let indicatorRun;
     let active = true;
     const track = (items) => running.push(...items.filter(Boolean));
@@ -284,6 +281,7 @@ export function useSiteMotion(rootRef, page) {
       if (onResize) window.removeEventListener('resize', onResize);
       if (onScroll) window.removeEventListener('scroll', onScroll);
       if (indicatorFrame) cancelAnimationFrame(indicatorFrame);
+      if (parallaxFrame) cancelAnimationFrame(parallaxFrame);
       indicatorRun?.pause();
       arrowCleanups.forEach((fn) => fn());
       running.forEach((animation) => animation.revert?.());
@@ -390,9 +388,8 @@ export function useSiteMotion(rootRef, page) {
       }
 
       const parallax = Array.from(root.querySelectorAll('[data-parallax]'));
-      let ticking = false;
       const update = () => {
-        ticking = false;
+        parallaxFrame = 0;
         try {
           parallax.forEach((el) => {
             const rect = el.parentElement.getBoundingClientRect();
@@ -406,9 +403,7 @@ export function useSiteMotion(rootRef, page) {
         }
       };
       onScroll = () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(update);
+        if (!parallaxFrame) parallaxFrame = requestAnimationFrame(update);
       };
       if (parallax.length) {
         window.addEventListener('scroll', onScroll, { passive: true });
@@ -448,5 +443,5 @@ export function useSiteMotion(rootRef, page) {
       console.error('Page motion could not start.', error);
       return undefined;
     }
-  }, [rootRef, page, enabled]);
+  }, [rootRef, page, enabled, introComplete]);
 }

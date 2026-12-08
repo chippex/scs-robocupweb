@@ -16,8 +16,9 @@ export default function CountUp({ value }) {
       return undefined;
     }
     let run;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || document.hidden) return;
+    let inView = false;
+    const start = () => {
+      if (!inView || document.hidden || completed.current) return;
       observer.disconnect();
       completed.current = true;
       const state = { number: 0 };
@@ -28,10 +29,16 @@ export default function CountUp({ value }) {
         onUpdate: () => { element.textContent = String(Math.round(state.number)); },
         onComplete: () => { element.textContent = String(value); },
       });
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      start();
     });
     observer.observe(element);
+    document.addEventListener('visibilitychange', start);
     return () => {
       observer.disconnect();
+      document.removeEventListener('visibilitychange', start);
       run?.revert();
       element.textContent = String(value);
     };

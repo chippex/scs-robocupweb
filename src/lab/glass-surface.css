@@ -1,0 +1,4 @@
+:where(.lab .glass, [data-site-theme='variant-1'] :is(.site-header, .hero-visual, .home-study, .panel-spec, .demo)) {
+  -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-saturation, 160%));
+  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-saturation, 160%));
+}

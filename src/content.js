@@ -1,3 +1,5 @@
+export const LAB_ENABLED = false;
+
 export const navItems = [
   { id: 'home', label: 'Home' },
   { id: 'robot', label: 'Robot' },
