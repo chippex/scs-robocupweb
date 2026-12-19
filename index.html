@@ -2,6 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      let theme = __SITE_THEME_DEFAULT__;
+      if (__SHOW_THEME_SWITCH__) {
+        try {
+          const saved = localStorage.getItem('scs-site-theme');
+          if (saved === 'original' || saved === 'variant-1') theme = saved;
+        } catch (error) {
+          console.warn('Theme preference could not be read from browser storage.', error);
+        }
+      }
+      if (theme === 'variant-1') document.documentElement.dataset.siteTheme = theme;
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="canonical" href="https://scs-robocupweb.chippex.workers.dev/" />

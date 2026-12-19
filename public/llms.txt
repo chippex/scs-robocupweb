@@ -4,5 +4,6 @@
 - [Home](https://scs-robocupweb.chippex.workers.dev/): overview of the project
 - [Robot](https://scs-robocupweb.chippex.workers.dev/#/robot): how Bob follows the line and handles the course
 - [Progress](https://scs-robocupweb.chippex.workers.dev/#/progress): testing and preparation notes, photos and the track testing video
+- [Nationals](https://scs-robocupweb.chippex.workers.dev/#/nationals): RoboCupJunior Rescue Line, National Level, 10 January 2027, Bangalore
 - [FAQ](https://scs-robocupweb.chippex.workers.dev/#/faq): questions about Bob and Rescue Line
 - [About](https://scs-robocupweb.chippex.workers.dev/#/about): the team and the project

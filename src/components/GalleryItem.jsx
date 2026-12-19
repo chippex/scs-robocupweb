@@ -32,7 +32,7 @@ export default function GalleryItem({ item, onOpen }) {
 
   if (item.video) {
     return (
-      <figure className="gallery-item gallery-video" id="track-testing-video">
+      <figure className="gallery-item gallery-video" id={item.videoId || 'track-testing-video'}>
         <div className="gallery-frame card">
           <video
             src={item.video}
@@ -40,7 +40,7 @@ export default function GalleryItem({ item, onOpen }) {
             controls
             preload="metadata"
             playsInline
-            aria-label="Track testing video of Bob the Build"
+            aria-label={item.videoLabel || 'Track testing video of Bob the Build'}
           />
         </div>
         <figcaption>

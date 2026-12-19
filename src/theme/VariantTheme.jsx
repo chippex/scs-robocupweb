@@ -1,16 +1,45 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
+import { SHOW_THEME_SWITCH } from '../content';
 import './variant.css';
 
+const ThemeContext = createContext(null);
+
+export function ThemeSwitch() {
+  const { theme, selectTheme } = useContext(ThemeContext);
+  if (!SHOW_THEME_SWITCH) return null;
+
+  return (
+    <div className="theme-switcher" role="group" aria-label="Website theme">
+      <button type="button" aria-label="Original theme" title="Original theme" aria-pressed={theme === 'original'} onClick={() => selectTheme('original')}>
+        <Sun size={16} aria-hidden="true" />
+      </button>
+      <button type="button" aria-label="Dark theme" title="Dark theme" aria-pressed={theme === 'variant-1'} onClick={() => selectTheme('variant-1')}>
+        <Moon size={16} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 export default function VariantTheme({ children }) {
-  const [variant, setVariant] = useState(false);
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.siteTheme === 'variant-1' ? 'variant-1' : 'original');
+  const variant = theme === 'variant-1';
   const [pageHidden, setPageHidden] = useState(() => document.hidden);
 
+  const selectTheme = (next) => {
+    setTheme(next);
+    try {
+      localStorage.setItem('scs-site-theme', next);
+    } catch (error) {
+      console.warn('Theme preference could not be saved in browser storage.', error);
+    }
+  };
+
   useLayoutEffect(() => {
-    if (variant) document.documentElement.dataset.siteTheme = 'variant-1';
+    if (theme !== 'original') document.documentElement.dataset.siteTheme = theme;
     else delete document.documentElement.dataset.siteTheme;
     return () => { delete document.documentElement.dataset.siteTheme; };
-  }, [variant]);
+  }, [theme]);
 
   useEffect(() => {
     if (!variant) return undefined;
@@ -32,8 +61,8 @@ export default function VariantTheme({ children }) {
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       if (target) {
-        target.style.removeProperty('--glass-x');
-        target.style.removeProperty('--glass-y');
+        target.style.removeProperty('--dark-x');
+        target.style.removeProperty('--dark-y');
       }
       target = null;
     };
@@ -53,8 +82,8 @@ export default function VariantTheme({ children }) {
       if (!frame) frame = requestAnimationFrame(() => {
         frame = 0;
         const rect = target.getBoundingClientRect();
-        target.style.setProperty('--glass-x', `${x - rect.left}px`);
-        target.style.setProperty('--glass-y', `${y - rect.top}px`);
+        target.style.setProperty('--dark-x', `${x - rect.left}px`);
+        target.style.setProperty('--dark-y', `${y - rect.top}px`);
       });
     };
     const leave = (event) => {
@@ -74,7 +103,7 @@ export default function VariantTheme({ children }) {
   }, [variant]);
 
   return (
-    <>
+    <ThemeContext.Provider value={{ theme, selectTheme }}>
       {variant && (
         <div className="theme-atmosphere" aria-hidden="true" data-paused={pageHidden ? 'true' : undefined}>
           <div className="atmosphere-aurora atmosphere-aurora-one" />
@@ -92,14 +121,6 @@ export default function VariantTheme({ children }) {
         </div>
       )}
       {children}
-      <div className="theme-switcher" role="group" aria-label="Website theme">
-        <button type="button" aria-label="Original theme" title="Original theme" aria-pressed={!variant} onClick={() => setVariant(false)}>
-          <Sun size={16} aria-hidden="true" />
-        </button>
-        <button type="button" aria-label="Dark theme" title="Dark theme" aria-pressed={variant} onClick={() => setVariant(true)}>
-          <Moon size={16} aria-hidden="true" />
-        </button>
-      </div>
-    </>
+    </ThemeContext.Provider>
   );
 }

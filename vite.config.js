@@ -1,10 +1,18 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
-import { LAB_ENABLED } from './src/content.js'
+import { LAB_ENABLED, SHOW_THEME_SWITCH, THEME_DEFAULT } from './src/content.js'
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
   plugins: [
+    {
+      name: 'theme-bootstrap',
+      transformIndexHtml(html) {
+        return html
+          .replace('__SITE_THEME_DEFAULT__', JSON.stringify(THEME_DEFAULT))
+          .replace('__SHOW_THEME_SWITCH__', String(SHOW_THEME_SWITCH))
+      },
+    },
     ...(command === 'serve' || LAB_ENABLED ? [{
       name: 'isolated-glass-lab',
       enforce: 'pre',
@@ -17,7 +25,7 @@ export default defineConfig(({ command }) => ({
         }
       },
     }] : []),
-    ...(process.env.VITE_VARIANT1_ENABLED === 'false' ? [] : [{
+    {
       name: 'variant-one-theme',
       enforce: 'pre',
       transform(code, id) {
@@ -28,7 +36,7 @@ export default defineConfig(({ command }) => ({
           map: null,
         }
       },
-    }]),
+    },
     react(),
   ],
 }))

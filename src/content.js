@@ -1,9 +1,14 @@
+import { formatNationalsDates, nationalsAvailable } from './nationals.js';
+
 export const LAB_ENABLED = false;
+export const THEME_DEFAULT = 'original';
+export const SHOW_THEME_SWITCH = true;
 
 export const navItems = [
   { id: 'home', label: 'Home' },
   { id: 'robot', label: 'Robot' },
   { id: 'progress', label: 'Progress' },
+  { id: 'nationals', label: 'Nationals' },
   { id: 'faq', label: 'FAQ' },
   { id: 'about', label: 'About' },
 ];
@@ -13,6 +18,22 @@ export const overviewFacts = [
   { label: 'Platform', value: 'LEGO SPIKE Prime' },
   { label: 'Approach', value: 'Colour sensors and motor control' },
   { label: 'Progress', value: 'Notes from our robot project' },
+];
+
+// TODO(team): confirm where C++ and Python are used, and add anything else the team used
+export const techStack = [
+  { name: 'JavaScript', category: 'Language', symbol: 'JS' },
+  { name: 'HTML', category: 'Language', symbol: '</>' },
+  { name: 'CSS', category: 'Language', symbol: '{ }' },
+  { name: 'C++', category: 'Language', symbol: 'C++' },
+  { name: 'Python', category: 'Language', symbol: 'Py' },
+  { name: 'LEGO SPIKE block coding', category: 'Robot programming', symbol: 'blocks' },
+  { name: 'React', category: 'Library', symbol: 'Re' },
+  { name: 'Vite', category: 'Build tool', symbol: 'Vi' },
+  { name: 'anime.js', category: 'Animation library', symbol: 'an' },
+  { name: 'Cloudflare Workers', category: 'Hosting', symbol: 'CF' },
+  { name: 'GitHub', category: 'Code hosting', symbol: 'GH' },
+  { name: 'Motion', category: 'Animation library', symbol: 'Mo' },
 ];
 
 export const pipelineStages = [
@@ -118,6 +139,39 @@ export const eventFacts = [
   { label: 'Date', value: 'Not confirmed' },
 ];
 
+// Fields: eventName, startDate and endDate (YYYY-MM-DD), cityVenue, category,
+// qualification, result, officialUrl, teamNote, photos and video.
+// For photos use { src, alt, width, height, reviewed: true } after verifying
+// the image contains no identifiable people, stripping metadata and optimising it.
+// video is a public-root path; photos use public-root paths in src.
+// TODO(team): update llms.txt if the nationals facts change
+export const nationals = {
+  eventName: 'RoboCupJunior Rescue Line, National Level',
+  startDate: '2027-01-10',
+  endDate: '2027-01-10',
+  cityVenue: 'Bangalore',
+  category: 'Rescue Line (RoboCupJunior)',
+  qualification: '',
+  result: '',
+  officialUrl: '',
+  teamNote: '',
+  photos: [],
+  video: '',
+};
+
+// Fields: summary, grabberDescription, specs ({ label, value }),
+// photos and blueprint ({ src, alt, width, height, reviewed }), video,
+// buildLog ({ date, title, text }).
+export const nationalsRobot = {
+  summary: '',
+  grabberDescription: '',
+  specs: [],
+  photos: [],
+  blueprint: null,
+  video: '',
+  buildLog: [],
+};
+
 // TODO(team): Add more project photos when the team has images to share.
 export const galleryItems = [
   { id: 'chassis-front', title: 'Chassis, front view', tag: 'Hardware', from: 'left', span: 'g-narrow', src: '/photos/robot-chassis-1.jpg', alt: 'A small wheeled robot faces the camera on a tabletop.', width: 1600, height: 1200, position: '50% 50%', note: 'Bob faces the camera on a tabletop.' },
@@ -150,6 +204,13 @@ export const faqItems = [
   { question: 'What is on the course?', answer: 'We can encounter black lines, gaps, speed bumps, debris, obstacles, intersections, dead ends, ramps, seesaws and an evacuation zone. The course is made of tiles.' },
   { question: 'Who is on the team?', answer: 'We introduce the team on our About page.', link: 'about', linkText: 'Meet the team' },
   { question: 'Where can I see Bob running?', answer: 'We have a track testing video on our Progress page.', link: 'video', linkText: 'Watch the track testing video' },
+  { question: 'What did you use to build the project?', answer: 'We used JavaScript, HTML, CSS, C++, Python and LEGO SPIKE block coding across the project, with React and Vite for the website.' },
+  ...(nationalsAvailable(nationals) ? [{
+    question: 'Are you competing at nationals?',
+    answer: `${nationals.eventName} is on ${formatNationalsDates(nationals.startDate, nationals.endDate)}${nationals.cityVenue ? ` in ${nationals.cityVenue}` : ''}.${nationals.result ? ` ${nationals.result}` : ''}`,
+    link: 'nationals',
+    linkText: 'See Nationals details',
+  }] : []),
 ];
 
 export const teamMembers = [
