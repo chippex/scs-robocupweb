@@ -176,15 +176,6 @@ html {
   animation-iteration-count: 1 !important;
 }
 
-.footer-motion {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ivory);
-  font: inherit;
-  cursor: pointer;
-}
-
 .nav-indicator {
   position: absolute;
   left: 0;
@@ -1798,6 +1789,57 @@ h3 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0 32px;
+}
+
+@media (min-width: 981px) {
+  .steps ol:has(.nationals-step) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.nationals-card {
+  padding: 24px;
+}
+
+.nationals-card .spec-list {
+  margin-top: 16px;
+}
+
+.nationals-card blockquote {
+  margin: 24px 0;
+}
+
+.nationals-card > p,
+.nationals-card > .btn {
+  margin-top: 24px;
+}
+
+.nationals-teaser {
+  margin-top: 28px;
+  padding: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.nationals-countdown {
+  font-size: clamp(1.6rem, 3vw, 2.8rem);
+  font-weight: 700;
+}
+
+.nationals-plan ul {
+  margin: 12px 0 0;
+  padding-left: 20px;
+}
+
+.nationals-plan li + li {
+  margin-top: 8px;
+}
+
+.nationals-actions {
+  margin-top: 28px;
 }
 
 .steps-line {

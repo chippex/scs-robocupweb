@@ -4,10 +4,9 @@ import { createRoot } from 'react-dom/client'
 import { LazyMotion, MotionConfig } from 'motion/react'
 import './index.css'
 import App from './App.jsx'
-import { MotionReadyContext, useSiteAnimations } from './motion'
+import { MotionReadyContext } from './motion'
 
 function MotionRoot() {
-  const [enabled] = useSiteAnimations()
   const [ready, setReady] = useState(false)
   const loadFeatures = useCallback(() => import('./motionFeatures').then((module) => {
     setReady(true)
@@ -17,7 +16,7 @@ function MotionRoot() {
     return {}
   }), [])
   return (
-    <MotionConfig reducedMotion={enabled ? 'user' : 'always'}>
+    <MotionConfig reducedMotion="user">
       <LazyMotion strict features={loadFeatures}>
         <MotionReadyContext.Provider value={ready}>
           <App />

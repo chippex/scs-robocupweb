@@ -26,10 +26,8 @@ If you are developing a production application, we recommend using TypeScript wi
 - Space sections by 64px and card groups by 24px, using 8, 16, 24, 40 and 64px for the general spacing rhythm. Keep paragraphs to approximately 36rem.
 - Do not add shadows or gradients.
 
-## Dark theme
+## Themes
 
-The floating sun and moon buttons switch between Original and Dark without navigating or resetting page state. The header is visible at the top of the page and hides while scrolled. The rules above describe the Original theme; Dark uses navy glass surfaces, restrained cyan, blue, teal, violet and amber accents, and scoped treatments in `src/theme/variant.css`. Its emerald aurora and starfield pause in hidden tabs and follow the site's animation setting. Selected panels respond to fine-pointer movement; reduced-motion and transparency preferences disable motion or use solid surfaces.
+Original and Dark are the two site themes. The footer switch saves the chosen theme in browser storage and applies it before the site renders; Original is the default. Set `THEME_DEFAULT` in `src/content.js` to `original` or `variant-1` to choose the default. Set `SHOW_THEME_SWITCH` to `false` to hide the switch and always use that default. Glass was removed. The header is visible at the top of the page and hides while scrolled.
 
-Dark is enabled by default. To build Original without the switcher or theme assets, set `VITE_VARIANT1_ENABLED=false` when running the build (for example, in PowerShell: `$env:VITE_VARIANT1_ENABLED='false'; npm.cmd run build`). The separate development glass lab remains available at `#/lab`.
-
-The footer animation setting is saved in the browser. The site also respects the device's reduced-motion preference, even when the footer setting is On.
+Motion follows the device's reduced-motion preference, including changes while the page is open. Reduced-transparency and high-contrast preferences, forced colours and unsupported backdrop filters use solid surfaces. The Home page's languages and tools strip retains its own pause button; it also pauses when hovered, focused, off-screen or in a hidden tab, and becomes a static list under reduced motion.

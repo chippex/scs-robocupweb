@@ -16,48 +16,13 @@ export const TIME = { fast: 350, draw: 1400, loopDelay: 900 };
 const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
 export const MotionReadyContext = createContext(false);
 export const useMotionReady = () => useContext(MotionReadyContext);
-const motionKey = 'scs-animations-enabled';
-const listeners = new Set();
-let savedPreference = null;
-try {
-  const saved = window.localStorage.getItem(motionKey);
-  if (saved === 'on' || saved === 'off') savedPreference = saved === 'on';
-} catch (error) {
-  console.warn('Animation preference could not be read from browser storage.', error);
-}
-let siteAnimations = savedPreference ?? !motionMedia.matches;
-const notifyMotion = () => listeners.forEach((listener) => listener());
-motionMedia.addEventListener('change', () => {
-  if (savedPreference === null) siteAnimations = !motionMedia.matches;
-  notifyMotion();
-});
-window.addEventListener('storage', (event) => {
-  if (event.key !== motionKey) return;
-  savedPreference = event.newValue === 'on' ? true : event.newValue === 'off' ? false : null;
-  siteAnimations = savedPreference ?? !motionMedia.matches;
-  notifyMotion();
-});
 const subscribeMotion = (listener) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  motionMedia.addEventListener('change', listener);
+  return () => motionMedia.removeEventListener('change', listener);
 };
-export const motionOK = () => siteAnimations && !motionMedia.matches;
+export const motionOK = () => !motionMedia.matches;
 export const prefersReducedMotion = () => !motionOK();
 export const useMotionOK = () => useSyncExternalStore(subscribeMotion, motionOK, () => false);
-export const useSiteAnimations = () => {
-  const enabled = useSyncExternalStore(subscribeMotion, () => siteAnimations, () => false);
-  const setEnabled = (value) => {
-    siteAnimations = value;
-    savedPreference = value;
-    try {
-      window.localStorage.setItem(motionKey, value ? 'on' : 'off');
-    } catch (error) {
-      console.warn('Animation preference could not be saved in browser storage.', error);
-    }
-    notifyMotion();
-  };
-  return [enabled, setEnabled];
-};
 
 /**
  * Runs `start` while `el` is on screen and the tab is visible, and `stop` otherwise.

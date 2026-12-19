@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { m } from 'motion/react';
-import { motionOK, useMotionOK, useMotionReady, useSiteAnimations, useSiteMotion } from './motion';
+import { motionOK, useMotionOK, useMotionReady, useSiteMotion } from './motion';
 import {
   eventFacts,
   galleryItems,
   journalEntries,
   logEntries,
+  nationals,
+  nationalsRobot,
   navItems,
   overviewFacts,
   robotBlueprint,
@@ -32,21 +34,24 @@ import BobIcon from './components/BobIcon';
 import EasterEgg from './components/EasterEgg';
 import FunFact from './components/FunFact';
 import JustForFun from './components/JustForFun';
+import TechStack from './components/TechStack';
+import CountUp from './components/CountUp';
+import { ThemeSwitch } from './theme/VariantTheme';
+import { formatNationalsDates, nationalsAvailable, nationalsStatus, nationalsTiming } from './nationals';
+import { resolveRoute } from './routes';
 import { renderGlossary } from './glossary';
 import MagneticButton from './components/MagneticButton';
 import './App.css';
 
-const PAGES = navItems.map(({ id }) => id);
-const TITLES = Object.fromEntries(navItems.map(({ id, label }) => [id, label]));
+// TODO(team): provide the event name and start date to enable the Nationals page.
+const visibleNavItems = navItems.filter(({ id }) => id !== 'nationals' || nationalsAvailable(nationals));
+const PAGES = visibleNavItems.map(({ id }) => id);
+const TITLES = Object.fromEntries(visibleNavItems.map(({ id, label }) => [id, label]));
 
 const readPage = () => {
-  const id = window.location.hash.replace(/^#\/?/, '').split('?')[0];
-  if (id === 'testing' || id === 'journal') {
-    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#/progress`);
-    return 'progress';
-  }
-  if (!id || id === 'home') return 'home';
-  return PAGES.includes(id) ? id : 'wrong';
+  const { page, redirect } = resolveRoute(window.location.hash, PAGES);
+  if (redirect) window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${redirect}`);
+  return page;
 };
 const href = (id) => (id === 'home' ? '#/' : `#/${id}`);
 
@@ -136,6 +141,8 @@ function Home() {
         ))}
       </dl>
 
+      <TechStack />
+
       <section className="band-section split">
         <div>
           <SectionHead tag="The robot" lines={['How Bob follows', 'a line.']} />
@@ -223,7 +230,7 @@ function Robot() {
 
       <div className="split gs-split">
         <div>
-          <h2 className="sub-title mono">How Bob reads green</h2>
+          <h2 className="sub-title mono" id="robot-green">How Bob reads green</h2>
           <p className="lede">
             Green markers appear at the sides of the line, never in place of it. At an intersection, green only on the left or no green means Bob goes straight, green only on the right means it turns right, and green on the bottom-left and top-right diagonal means it turns left. Other marker patterns are to be added.
           </p>
@@ -239,6 +246,9 @@ function Robot() {
 
 function Progress() {
   const courseMapRef = useRef(null);
+  const showNationals = nationalsAvailable(nationals);
+  const dates = showNationals ? formatNationalsDates(nationals.startDate, nationals.endDate) : '';
+  const timing = showNationals ? nationalsStatus(nationals.startDate, nationals.endDate) : '';
   return (
     <section className="page-section">
       <PageHead
@@ -288,6 +298,14 @@ function Progress() {
               <p>{text}</p>
             </li>
           ))}
+          {showNationals && (
+            <li className="step is-pending nationals-step" data-item>
+              <span className="step-node" aria-hidden="true"><i /></span>
+              <p className="mono tl-date">{dates}</p>
+              <h3><a href="#/nationals">Nationals</a></h3>
+              <p>{nationals.eventName}</p>
+            </li>
+          )}
         </ol>
       </div>
       <h2 className="sub-title mono">Notes from the team</h2>
@@ -300,18 +318,127 @@ function Progress() {
           </article>
         ))}
       </div>
-      <h2 className="sub-title mono">Event details</h2>
-      <dl className="facts">
-        {eventFacts.map(({ label, value }) => (
-          <div key={label} data-item>
-            <dt className="mono">{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      {!showNationals && (
+        <>
+          <h2 className="sub-title mono">Event details</h2>
+          <dl className="facts">
+            {eventFacts.map(({ label, value }) => (
+              <div key={label} data-item>
+                <dt className="mono">{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+      {showNationals && (
+        <section className="panel card nationals-teaser">
+          <p>Next up: Nationals · {dates}{nationals.cityVenue.trim() && ` · ${nationals.cityVenue}`} · {timing.replace('Coming up · ', '')}</p>
+          <PageLink to="nationals">See Nationals</PageLink>
+        </section>
+      )}
       <CourseFootage />
       <h2 className="sub-title mono">Photos and video</h2>
       <Gallery items={galleryItems} />
+    </section>
+  );
+}
+
+function Nationals() {
+  const dates = formatNationalsDates(nationals.startDate, nationals.endDate);
+  const { status, days } = nationalsTiming(nationals.startDate, nationals.endDate);
+  const daysText = days === null ? '' : `${days} ${days === 1 ? 'day' : 'days'} to go`;
+  const details = [
+    { label: 'Event', value: nationals.eventName },
+    { label: 'Date', value: dates },
+    { label: 'City / venue', value: nationals.cityVenue },
+    { label: 'Category', value: nationals.category },
+    { label: 'How we qualified', value: nationals.qualification },
+  ].filter(({ label, value }) => value.trim() && (label === 'Event' || value.trim().toLocaleLowerCase() !== nationals.eventName.trim().toLocaleLowerCase()));
+  const faq = [
+    { question: 'When and where is it?', answer: `${dates}${nationals.cityVenue.trim() ? ` · ${nationals.cityVenue}` : ''}.` },
+    { question: "What's changing on Bob?", answer: "We're planning a new design for nationals that includes a grabber. The design isn't final yet." },
+    { question: 'Is the logic the same?', answer: 'Yes. The same line following, green-marker rules and restart from the last checkpoint.', link: 'robot', linkText: 'See the green-marker rules' },
+    ...(nationals.result.trim() || nationals.officialUrl.trim() ? [{
+      question: 'How can I follow the result?',
+      answer: nationals.result.trim(),
+      ...(nationals.officialUrl.trim() ? { link: 'official', linkText: 'Official event page', url: nationals.officialUrl } : {}),
+    }] : []),
+  ];
+  const reviewedPhoto = (photo, id, tag) => {
+    if (!photo.reviewed || !photo.src || !photo.alt || !photo.width || !photo.height) {
+      throw new Error('Nationals images require review, descriptive alt text and dimensions.');
+    }
+    return { ...photo, id, title: photo.alt, tag };
+  };
+  const eventMedia = nationals.photos.map((photo, index) => reviewedPhoto(photo, `event-${index}`, 'Nationals'));
+  if (nationals.video.trim()) eventMedia.push({ id: 'nationals-video', videoId: 'nationals-video', videoLabel: 'Nationals video', video: nationals.video, title: 'Nationals video', tag: 'Nationals' });
+  const robotPhotos = nationalsRobot.photos.map((photo, index) => reviewedPhoto(photo, `design-${index}`, 'Nationals'));
+  const blueprint = nationalsRobot.blueprint ? reviewedPhoto(nationalsRobot.blueprint, 'nationals-blueprint', 'Blueprint') : null;
+  const robotVideo = nationalsRobot.video.trim() ? [{ id: 'nationals-design-video', videoId: 'nationals-design-video', videoLabel: 'Nationals design video', video: nationalsRobot.video, title: 'Nationals design video', tag: 'Nationals' }] : [];
+  const specs = nationalsRobot.specs.filter(({ label, value }) => label.trim() && value.trim());
+  const buildLog = nationalsRobot.buildLog.filter(({ date, title, text }) => date.trim() || title.trim() || text.trim());
+
+  return (
+    <section className="page-section nationals-page">
+      <PageHead tag="Nationals" lines={['Road to', 'nationals.']} lede={`${nationals.eventName} · ${dates}${nationals.cityVenue.trim() ? ` · ${nationals.cityVenue}` : ''}`} animated={false} />
+      <div className="split split-even">
+        <div className="panel card nationals-card">
+          <span className="status status-confirmed mono">{status}</span>
+          {days !== null && <div className="nationals-countdown" role="img" aria-label={daysText}><span aria-hidden="true"><CountUp value={days} /> {days === 1 ? 'day' : 'days'} to go</span></div>}
+        </div>
+        <div className="panel card nationals-card">
+          <h2 className="ledger-title mono">Event</h2>
+          <dl className="spec-list spec-list-full">
+            {details.map(({ label, value }) => <div key={label}><dt className="mono">{label}</dt><dd>{value}</dd></div>)}
+          </dl>
+          {nationals.result.trim() && <p><strong>Result:</strong> {nationals.result}</p>}
+          {nationals.teamNote.trim() && <blockquote><p>{nationals.teamNote}</p><cite>Spare Change Studios</cite></blockquote>}
+          {nationals.officialUrl.trim() && <a className="btn" href={nationals.officialUrl} target="_blank" rel="noopener noreferrer">Official event page</a>}
+        </div>
+      </div>
+      {eventMedia.length > 0 && <Gallery items={eventMedia} />}
+
+      <h2 className="sub-title mono">Planned for nationals</h2>
+      {/* TODO(team): confirm the grabber design, then update this card */}
+      <div className="panel card nationals-card split split-even nationals-plan">
+        <div>
+          <h3>What we&apos;re changing</h3>
+          <ul><li>A new design for Bob</li><li>A grabber (the design isn&apos;t final yet)</li></ul>
+        </div>
+        <div>
+          <h3>What stays the same</h3>
+          <p>The logic:</p>
+          <ul>
+            <li>Line following</li>
+            <li><a href="#/robot?green">Green-marker rules</a>: diagonal bottom-left and top-right: turn left; green only on the left: go straight; green only on the right: turn right; no green: go straight.</li>
+            <li>Restart from the last checkpoint if the line is missed.</li>
+          </ul>
+        </div>
+      </div>
+
+      {(nationalsRobot.summary.trim() || nationalsRobot.grabberDescription.trim() || specs.length > 0 || robotPhotos.length > 0 || blueprint || robotVideo.length > 0 || buildLog.length > 0) && (
+        <section>
+          <h2 className="sub-title mono">Design details</h2>
+          {(nationalsRobot.summary.trim() || nationalsRobot.grabberDescription.trim() || specs.length > 0) && (
+            <div className="panel card nationals-card">
+              {nationalsRobot.summary.trim() && <p>{nationalsRobot.summary}</p>}
+              {nationalsRobot.grabberDescription.trim() && <p>{nationalsRobot.grabberDescription}</p>}
+              {specs.length > 0 && <dl className="spec-list spec-list-full">{specs.map(({ label, value }) => <div key={label}><dt className="mono">{label}</dt><dd>{value}</dd></div>)}</dl>}
+            </div>
+          )}
+          {robotPhotos.length > 0 && <Gallery items={robotPhotos} />}
+          {blueprint && <div className="blueprint-section"><Gallery items={[blueprint]} /></div>}
+          {robotVideo.length > 0 && <Gallery items={robotVideo} />}
+          {buildLog.length > 0 && <div className="steps"><span className="steps-line" aria-hidden="true" /><ol>{buildLog.map(({ date, title, text }, index) => <li className="step is-pending" key={`${date}-${title}-${index}`}><span className="step-node" aria-hidden="true"><i /></span>{date.trim() && <p className="mono tl-date">{date}</p>}{title.trim() && <h3>{title}</h3>}{text.trim() && <p>{text}</p>}</li>)}</ol></div>}
+        </section>
+      )}
+      <h2 className="sub-title mono">Nationals FAQ</h2>
+      <FaqAccordion items={faq} hideShortFilter />
+      <div className="hero-cta nationals-actions">
+        <PageLink to="robot">See Bob</PageLink>
+        <PageLink to="progress">See our progress</PageLink>
+      </div>
     </section>
   );
 }
@@ -386,7 +513,7 @@ function WrongTurn() {
   );
 }
 
-const VIEWS = { home: Home, robot: Robot, progress: Progress, faq: Faq, about: About, wrong: WrongTurn };
+const VIEWS = { home: Home, robot: Robot, progress: Progress, nationals: Nationals, faq: Faq, about: About, wrong: WrongTurn };
 
 function App() {
   const rootRef = useRef(null);
@@ -399,7 +526,6 @@ function App() {
   const [hash, setHash] = useState(() => window.location.hash);
   const [easterEgg, setEasterEgg] = useState(null);
   const [scrolled, setScrolled] = useState(() => window.scrollY > 0);
-  const [animations, setAnimations] = useSiteAnimations();
   const motionEnabled = useMotionOK();
   const motionReady = useMotionReady();
   const [introComplete, setIntroComplete] = useState(() => !motionOK());
@@ -442,8 +568,9 @@ function App() {
   useEffect(() => {
     const onHash = () => {
       setHasNavigated(true);
+      const nextPage = readPage();
       setHash(window.location.hash);
-      setPage(readPage());
+      setPage(nextPage);
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -483,6 +610,7 @@ function App() {
 
   useEffect(() => {
     if (page === 'progress' && hash.endsWith('?video')) document.getElementById('track-testing-video')?.scrollIntoView();
+    if (page === 'robot' && hash.endsWith('?green')) document.getElementById('robot-green')?.scrollIntoView();
     if (page === 'faq' && hash.endsWith('?play')) document.getElementById('just-for-fun')?.scrollIntoView();
   }, [page, hash]);
 
@@ -514,7 +642,7 @@ function App() {
         </a>
 
         <nav className="main-nav" aria-label="Main navigation">
-          {navItems.map(({ id, label }) => (
+          {visibleNavItems.map(({ id, label }) => (
             <a key={id} className="nav-item" href={href(id)} aria-current={id === page ? 'page' : undefined}>
               {label}
             </a>
@@ -539,16 +667,13 @@ function App() {
         <div className="footer-row">
           <span className="mono">RoboCupJunior Rescue Line · LEGO SPIKE Prime</span>
           <nav className="footer-links" aria-label="Footer">
-            {navItems.filter(({ id }) => id !== page).map(({ id, label }) => (
+            {visibleNavItems.filter(({ id }) => id !== page).map(({ id, label }) => (
               <a key={id} className="mono" href={href(id)}>{label}</a>
             ))}
             {page !== 'faq' && <a className="mono" href="#/faq?play">Play</a>}
-            <button type="button" className="footer-motion mono" aria-pressed={animations} onClick={() => setAnimations(!animations)}>
-              Animations: {animations ? 'On' : 'Off'}{animations && !motionEnabled ? ' (reduced motion)' : ''}
-            </button>
           </nav>
         </div>
-        <FunFact compact />
+        <FunFact compact><ThemeSwitch /></FunFact>
       </footer>
       {easterEgg && <EasterEgg key={easterEgg.id} {...easterEgg} onFinish={finishEasterEgg} />}
     </div>
